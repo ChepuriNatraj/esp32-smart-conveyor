@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Conveyor Control</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="2" y="12" width="28" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="8" cy="16" r="2" fill="currentColor"/>
+      <circle cx="24" cy="16" r="2" fill="currentColor"/>
+      <rect x="10" y="5" width="6" height="5" rx="1" fill="currentColor"/>
+    </svg>
+    <div>
+      <h1>Smart Conveyor</h1>
+      <p>ESP32 monitoring and control</p>
+    </div>
+  </div>
+  <div class="pills" role="status" aria-label="Connection status">
+    <span class="pill" id="pill-mode" data-tone="neutral"><i></i><b>Mode</b><span>-</span></span>
+    <span class="pill" id="pill-broker" data-tone="neutral"><i></i><b>Broker</b><span>-</span></span>
+    <span class="pill" id="pill-device" data-tone="neutral"><i></i><b>Controller</b><span>-</span></span>
+    <span class="pill" id="pill-live" data-tone="neutral"><i></i><b>Page</b><span>connecting</span></span>
+  </div>
+  <div class="clock" id="clock" aria-hidden="true"></div>
+</header>
+
+<div class="banner" id="banner" role="alert" hidden>
+  <strong id="banner-title"></strong>
+  <span id="banner-text"></span>
+</div>
+
+<main class="layout">
+  <section class="col-main">
+    <article class="card hero" id="hero" data-state="STOPPED">
+      <div class="hero-head">
+        <div class="badge" id="state-badge" data-state="STOPPED" aria-live="polite">
+          <span class="dot"></span><span id="state-text">STOPPED</span>
+        </div>
+        <div class="hero-meta">
+          <div><span>Speed</span><b id="meta-speed">-</b></div>
+          <div><span>Uptime</span><b id="meta-uptime">-</b></div>
+          <div><span>Wi-Fi</span><b id="meta-rssi">-</b></div>
+          <div><span>E-stop</span><b id="meta-estop">-</b></div>
+          <div><span>Updated</span><b id="meta-updated">-</b></div>
+        </div>
+      </div>
+      <div class="belt" id="belt" data-state="STOPPED">
+        <div class="belt-frame">
+          <div class="belt-track"></div>
+          <div class="belt-items" id="belt-items"></div>
+        </div>
+        <div class="roller left"></div>
+        <div class="roller right"></div>
+        <div class="ir" id="ir"><span>IR</span></div>
+        <div class="motor"><span>M</span></div>
+      </div>
+    </article>
+
+    <section class="kpis" aria-label="Live readings">
+      <article class="card kpi" id="kpi-temp">
+        <h2>Motor temperature</h2>
+        <div class="value"><b>-</b><span>&deg;C</span></div>
+        <div class="meter"><i></i></div>
+        <p class="sub">limit -</p>
+      </article>
+      <article class="card kpi" id="kpi-current">
+        <h2>Motor current</h2>
+        <div class="value"><b>-</b><span>A</span></div>
+        <div class="meter"><i></i></div>
+        <p class="sub">limit -</p>
+      </article>
+      <article class="card kpi" id="kpi-vib">
+        <h2>Vibration</h2>
+        <div class="value"><b>-</b><span>pulses/s</span></div>
+        <div class="meter"><i></i></div>
+        <p class="sub">limit -</p>
+      </article>
+      <article class="card kpi" id="kpi-total">
+        <h2>Items counted</h2>
+        <div class="value"><b>-</b><span>items</span></div>
+        <p class="sub" id="kpi-total-sub">IR sensor total</p>
+      </article>
+      <article class="card kpi" id="kpi-rate">
+        <h2>Throughput</h2>
+        <div class="value"><b>-</b><span>items/min</span></div>
+        <p class="sub">last 60 s</p>
+      </article>
+      <article class="card kpi" id="kpi-hum">
+        <h2>Humidity</h2>
+        <div class="value"><b>-</b><span>%</span></div>
+        <p class="sub">DHT22 sensor</p>
+      </article>
+    </section>
+
+    <section class="card charts-card">
+      <div class="card-head">
+        <h2>Live trends</h2>
+        <div class="seg" id="window-seg" role="group" aria-label="Chart window">
+          <button type="button" data-min="2">2 min</button>
+          <button type="button" data-min="10" class="on">10 min</button>
+          <button type="button" data-min="60">1 hour</button>
+        </div>
+      </div>
+      <div class="charts">
+        <figure>
+          <figcaption>Temperature (&deg;C)</figcaption>
+          <canvas id="chart-temp" height="170"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Motor current (A)</figcaption>
+          <canvas id="chart-current" height="170"></canvas>
+        </figure>
+        <figure>
+          <figcaption>Vibration (pulses/s)</figcaption>
+          <canvas id="chart-vib" height="170"></canvas>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Alerts and fault history</h2>
+        <div class="head-tools">
+          <div class="seg" id="event-seg" role="group" aria-label="Event filter">
+            <button type="button" data-filter="all" class="on">All</button>
+            <button type="button" data-filter="alerts">Faults and warnings</button>
+          </div>
+          <a class="link" id="export-link" href="/api/export.csv?minutes=60" download>Export CSV</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Level</th><th>Type</th><th>Message</th></tr>
+          </thead>
+          <tbody id="events-body"></tbody>
+        </table>
+        <p class="empty" id="events-empty" hidden>No events yet.</p>
+      </div>
+    </section>
+  </section>
+
+  <aside class="col-side">
+    <article class="card" id="control-card">
+      <div class="card-head"><h2>Control panel</h2></div>
+      <label class="field">
+        <span>Operator PIN</span>
+        <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="Required for every command">
+      </label>
+      <div class="btn-row">
+        <button type="button" class="btn start" id="btn-start">Start</button>
+        <button type="button" class="btn stop" id="btn-stop">Stop</button>
+        <button type="button" class="btn reset" id="btn-reset">Reset fault</button>
+      </div>
+      <div class="field">
+        <span>Belt speed <b id="speed-val">60</b>%</span>
+        <div class="inline">
+          <input type="range" id="speed" min="20" max="100" step="5" value="60" aria-label="Belt speed percent">
+          <button type="button" class="btn small" id="btn-speed">Set</button>
+        </div>
+      </div>
+      <fieldset class="limits">
+        <legend>Safety limits (enforced on the ESP32)</legend>
+        <label><span>Temp &deg;C</span><input type="number" id="lim-temp" step="0.5" min="30" max="100"></label>
+        <label><span>Current A</span><input type="number" id="lim-current" step="0.1" min="0.2" max="5"></label>
+        <label><span>Vibration /s</span><input type="number" id="lim-vib" step="0.5" min="1" max="50"></label>
+        <div class="btn-row">
+          <button type="button" class="btn small" id="btn-limits">Apply limits</button>
+          <button type="button" class="btn small ghost" id="btn-calibrate">Zero current sensor</button>
+        </div>
+      </fieldset>
+    </article>
+
+    <article class="card" id="health-card">
+      <div class="card-head"><h2>Predictive maintenance</h2></div>
+      <div class="health">
+        <svg viewBox="0 0 80 80" class="ring" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" class="ring-bg"/>
+          <circle cx="40" cy="40" r="34" class="ring-fg" id="ring-fg" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="health-text">
+          <b id="health-score">-</b>
+          <span id="health-status">waiting for data</span>
+        </div>
+      </div>
+      <p class="hint" id="health-hint">The monitor learns what normal current and vibration look like at each speed, then flags drift before a hard fault.</p>
+      <ul class="anomalies" id="anomalies"></ul>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><h2>Production</h2></div>
+      <div class="prod-nums">
+        <div><span>Today</span><b id="prod-today">-</b></div>
+        <div><span>This shift</span><b id="prod-shift">-</b></div>
+      </div>
+      <canvas id="chart-prod" height="150"></canvas>
+      <p class="hint">Items per hour, last 12 hours</p>
+    </article>
+
+    <article class="card" id="sim-card" hidden>
+      <div class="card-head"><h2>Simulator</h2></div>
+      <p class="hint">No hardware needed. Inject a condition and watch the safety logic react.</p>
+      <div class="sim-grid" id="sim-grid"></div>
+    </article>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
