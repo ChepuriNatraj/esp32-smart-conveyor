@@ -362,13 +362,7 @@
     $("#state-badge").dataset.state = state;
     $("#state-text").textContent = state;
     $("#hero").dataset.state = state;
-    const belt = $("#belt");
-    belt.dataset.state = state;
     if (t) {
-      const speed = Math.max(20, t.speed || 60);
-      const dur = (14 * 60) / speed;
-      belt.style.setProperty("--belt-dur", dur.toFixed(2) + "s");
-      belt.style.setProperty("--track-dur", (dur * 0.05).toFixed(3) + "s");
       $("#meta-speed").textContent = t.speed + "%";
       $("#meta-uptime").textContent = uptime(t.uptime);
       $("#meta-rssi").textContent = t.rssi !== undefined ? t.rssi + " dBm" : "-";
@@ -452,13 +446,6 @@
     }
   }
 
-  function flashIr() {
-    const ir = $("#ir");
-    ir.classList.add("hit");
-    clearTimeout(flashIr.timer);
-    flashIr.timer = setTimeout(() => ir.classList.remove("hit"), 350);
-  }
-
   function pushSeries(t) {
     const keep = view.windowMin * 60 + 30;
     [["temp", t.temp], ["current", t.current], ["vib", t.vib]].forEach(([key, value]) => {
@@ -477,8 +464,6 @@
   function onTelemetry(t) {
     view.telemetry = t;
     view.lastTelemetryAt = Date.now();
-    if (view.lastTotal !== null && t.total > view.lastTotal) flashIr();
-    view.lastTotal = t.total;
     pushSeries(t);
     renderStatus();
     renderKpis();
@@ -664,6 +649,16 @@
       });
     });
 
+    document.querySelectorAll("#chart-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#chart-tabs button").forEach((b) => b.classList.toggle("on", b === btn));
+        document.querySelectorAll(".charts figure").forEach((fig) => {
+          fig.hidden = fig.dataset.chart !== btn.dataset.chart;
+        });
+        charts[btn.dataset.chart].draw();
+      });
+    });
+
     document.querySelectorAll("#event-seg button").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#event-seg button").forEach((b) => b.classList.toggle("on", b === btn));
@@ -712,29 +707,7 @@
     }
   }
 
-  function setBeltWidth() {
-    const frame = document.querySelector(".belt-frame");
-    $("#belt").style.setProperty("--belt-w", frame.clientWidth + "px");
-  }
-
-  function buildBelt() {
-    const holder = $("#belt-items");
-    for (let i = 0; i < 6; i++) {
-      const box = document.createElement("span");
-      box.className = "box";
-      box.style.animationDelay = "calc(var(--belt-dur) * " + (-i / 6).toFixed(3) + ")";
-      holder.appendChild(box);
-    }
-    setBeltWidth();
-    new ResizeObserver(setBeltWidth).observe(document.querySelector(".belt-frame"));
-  }
-
   readPalette();
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    readPalette();
-    drawAll();
-  });
-  buildBelt();
   wireControls();
   renderEvents();
   setInterval(tickClock, 1000);

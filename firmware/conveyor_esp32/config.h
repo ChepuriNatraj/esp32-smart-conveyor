@@ -25,6 +25,17 @@
 #define PIN_VIB 33
 #define PIN_ESTOP 13
 
+#define PIN_SDA 21
+#define PIN_SCL 22
+#define LCD_COLS 16
+#define LCD_ROWS 2
+#define LCD_PERIOD_MS 250
+#define LCD_PAGE_MS 2500
+#define LCD_SPLASH_MS 1500
+#define LCD_RETRY_MS 5000
+#define LCD_I2C_HZ 100000
+#define LCD_I2C_TIMEOUT_MS 50
+
 #define PIN_BUZZER 18
 #define PIN_LED_GREEN 19
 #define PIN_LED_RED 23

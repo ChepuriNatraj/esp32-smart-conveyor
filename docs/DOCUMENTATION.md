@@ -39,7 +39,7 @@ A mini conveyor belt is driven by a DC geared motor. An ESP32 reads four sensors
 | Sensing | Motor temperature and humidity (DHT22), motor current (ACS712), vibration (SW-420), product counting (IR) |
 | Protection | Over-temperature, over-current (stall or jam), abnormal vibration, sensor failure, emergency-stop button. All enforced on the ESP32 itself |
 | Control | Start, stop, speed (20 to 100 percent PWM), fault reset, editable safety limits, current-sensor zero calibration |
-| Dashboard | Live status (RUNNING, STOPPED, FAULT, OFFLINE), animated belt, six live readings, three live charts, alerts and fault history, hourly production chart, CSV export |
+| Dashboard | Live status (RUNNING, STOPPED, FAULT, OFFLINE), six live readings, tabbed live charts, 16x2 LCD readout, alerts and fault history, hourly production chart, CSV export |
 | Distributed | MQTT broker plus server; any number of browsers see the same live data; commands protected by an operator PIN |
 | Analytics | Learns normal current and vibration per speed, flags drift; predicts overheating from the temperature trend; 0 to 100 health score |
 | Demo mode | Built-in simulator so the whole system can be shown without hardware |
@@ -95,6 +95,7 @@ All protection logic runs on the ESP32 in its own task. Wi-Fi, the broker, the s
 | --- | --- | --- |
 | `loop()` | 1 | Reads sensors, runs all safety checks, drives the motor, updates LEDs and buzzer, handles commands |
 | `networkTask` | 0 | Keeps Wi-Fi and MQTT connected, publishes telemetry every second, receives commands |
+| `displayTask` | 0 | Copies the snapshot every 250 ms and redraws only the LCD lines that changed. Finds the LCD again every 5 s if it was missing at boot |
 | Command queue | | Network task puts commands in; control loop takes them out |
 | Event queue | | Control loop puts events (START, FAULT, ...) in; network task publishes them |
 | Snapshot | | Control loop writes the latest readings under a spinlock; network task copies them |
@@ -114,6 +115,7 @@ Because the two tasks only exchange data through queues and a snapshot, a slow o
 | 1 | DHT22 (AM2302) module | Temperature and humidity | Place against the motor housing |
 | 1 | SW-420 vibration module | Vibration pulses | Has a sensitivity potentiometer |
 | 1 | IR obstacle sensor module | Counts products | Output is LOW when an object is in front |
+| 1 | 16x2 LCD with I2C backpack | Local readout of state and readings | Address 0x27 or 0x3F, found automatically |
 | 1 | Push button (normally open) | Emergency stop | A real mushroom E-stop button can replace it |
 | 1 | Active buzzer, 5 V | Fault alarm | Driven through a transistor |
 | 1 | NPN transistor 2N2222 or BC547 | Buzzer driver | |
@@ -172,7 +174,18 @@ The diagram is in [circuit_diagram.svg](circuit_diagram.svg) with a PNG copy, [c
 | GPIO23 | 220 ohm resistor, then red LED anode. LED cathode to GND |
 | GPIO18 | 1 kohm resistor to the base of the NPN transistor. Emitter to GND. Buzzer minus to the collector, buzzer plus to 5 V |
 
-**Reserved for an optional OLED** (not used by the firmware): SDA on GPIO21, SCL on GPIO22.
+**16x2 I2C LCD (PCF8574 backpack)**
+
+| ESP32 pin | LCD backpack pin | Notes |
+| --- | --- | --- |
+| GPIO21 | SDA | I2C data |
+| GPIO22 | SCL | I2C clock |
+| VIN (5 V) | VCC | Most backpacks need 5 V |
+| GND | GND | Common ground |
+
+The backpack pull-up resistors are often tied to 5 V, which puts 5 V on the ESP32 SDA and SCL pins. Either remove the backpack pull-ups and use 3.3 V pull-ups, or put a level shifter on SDA and SCL. Turn the blue contrast trimmer on the backpack until the text shows.
+
+The LCD pages (changing every 2.5 s) are: state, speed and item count with temperature and current; vibration and humidity with Wi-Fi and MQTT status; the active safety limits. On a fault the screen stays on the fault name and alternates between the reset instruction and the readings.
 
 ### 4.2 The ACS712 voltage divider (important)
 
@@ -242,7 +255,7 @@ Files: [firmware/conveyor_esp32/conveyor_esp32.ino](../firmware/conveyor_esp32/c
 1. Install the Arduino IDE 2.x.
 2. In Settings, add this URL to Additional Boards Manager URLs: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 3. Boards Manager: install **esp32 by Espressif Systems**, version **3.0 or newer** (the sketch uses the 3.x `ledcAttach` API).
-4. Library Manager: install **PubSubClient** (Nick O'Leary), **ArduinoJson** (version 7), **DHT sensor library** (Adafruit) and **Adafruit Unified Sensor**.
+4. Library Manager: install **PubSubClient** (Nick O'Leary), **ArduinoJson** (version 7), **DHT sensor library** (Adafruit), **Adafruit Unified Sensor** and **hd44780** (Bill Perry, for the I2C LCD).
 5. Select the board **ESP32 Dev Module** and the right port.
 6. Edit `config.h`:
 
@@ -423,21 +436,21 @@ Open `http://<server-ip>:5000`.
 | --- | --- |
 | Top bar | Mode (simulation or live hardware), broker connection, controller online or offline, and whether this page is receiving the live stream |
 | Alert banner | Appears on a FAULT (with what to check) and when the controller or broker is down |
-| Status card | Large RUNNING, STOPPED, FAULT or OFFLINE badge, belt speed, uptime, Wi-Fi strength, E-stop state. The animated belt moves at the real speed, stops when halted, turns red on a fault, and the IR marker flashes whenever an item is counted |
-| Reading tiles | Temperature, current and vibration each show a bar against their limit (green, then amber from 70 percent, then red at the limit). Also item total, throughput and humidity |
-| Live trends | Three charts with the limit drawn as a dashed line. Choose 2 minutes, 10 minutes or 1 hour. Hover a chart to read exact values |
+| Status strip | RUNNING, STOPPED, FAULT or OFFLINE badge with speed, uptime, Wi-Fi strength, E-stop state and last update |
+| Reading tiles | Temperature, current and vibration each show a thin bar against their limit (green, then amber from 70 percent, then red at the limit). Also item total, throughput and humidity |
+| Live trends | One chart at a time (Temperature, Current or Vibration tab) with the limit drawn as a dashed line. Choose 2 minutes, 10 minutes or 1 hour. Hover the chart to read exact values |
 | Alerts and fault history | Every event with time, level and message. Filter to faults and warnings. Export CSV downloads the stored readings |
 | Control panel | PIN field, Start, Stop, Reset fault, speed slider, editable safety limits, Zero current sensor. Buttons enable only when the action makes sense: Start only when stopped, Reset only during a fault |
 | Predictive maintenance | Health ring from 0 to 100, plus the reason for any warning |
 | Production | Items today, items this shift, and a bar chart of items per hour |
 | Simulator | Only in simulation mode: inject faults |
 
-The dashboard follows the system light or dark setting and works on a phone.
+The dashboard uses a light, flat theme with no animations beyond the status dot, and works on a phone. Safety limits are folded away under a "Safety limits" heading in the control panel.
 
 ### Five-minute demonstration script
 
 1. Run `./run_demo.sh` and open the page. Point out the three connection indicators.
-2. Enter the PIN and press **Start**. The belt moves, the IR marker flashes, the item count and throughput climb, the charts fill.
+2. Enter the PIN and press **Start**. The belt moves, the item count and throughput climb, the charts fill.
 3. Open the same address on a phone on the same network. Both screens update together: that is the distributed dashboard.
 4. Move the speed slider and press **Set**. The belt, current and vibration change.
 5. Press **Bearing wear** in the simulator. Current and vibration creep up. The health ring falls and the page says it is watching them. A warning appears before any limit is reached.
@@ -576,7 +589,7 @@ cd backend
 | --- | --- | --- |
 | 1 | Power the ESP32 with the motor supply off | Green LED blinks slowly. Dashboard shows the controller online |
 | 2 | Warm the DHT22 with a finger | Temperature rises on the dashboard |
-| 3 | Pass an object in front of the IR sensor | Count rises by one, IR marker flashes |
+| 3 | Pass an object in front of the IR sensor | Count rises by one on the dashboard and the LCD |
 | 4 | Tap the table near the SW-420 | Vibration value jumps |
 | 5 | Press E-stop | Red LED and buzzer, FAULT: Emergency stop |
 | 6 | Release E-stop and press Reset | Fault clears, state STOPPED |

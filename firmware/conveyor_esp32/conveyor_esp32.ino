@@ -3,6 +3,9 @@
 #include <ArduinoJson.h>
 #include <DHT.h>
 #include <Preferences.h>
+#include <Wire.h>
+#include <hd44780.h>
+#include <hd44780ioClass/hd44780_I2Cexp.h>
 #include "config.h"
 
 enum State : uint8_t { ST_STOPPED, ST_RUNNING, ST_FAULT };
@@ -49,6 +52,9 @@ DHT dht(PIN_DHT, DHT22);
 Preferences prefs;
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
+hd44780_I2Cexp lcd;
+char lcdShown[LCD_ROWS][LCD_COLS + 1];
+volatile uint8_t netLevel = 0;
 
 QueueHandle_t cmdQueue;
 QueueHandle_t eventQueue;
@@ -494,7 +500,102 @@ void networkTask(void *) {
         publishTelemetry();
       }
     }
+    netLevel = WiFi.status() == WL_CONNECTED ? (mqtt.connected() ? 2 : 1) : 0;
     vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}
+
+const char *const FAULT_SHORT[] = {"", "OVERTEMP", "OVERCURR", "VIBRATE", "E-STOP", "SENSOR"};
+const char *const STATE_SHORT[] = {"STOP", "RUN", "FALT"};
+
+void fitLine(char *out, const char *text) {
+  size_t n = strlen(text);
+  if (n > LCD_COLS) n = LCD_COLS;
+  memcpy(out, text, n);
+  memset(out + n, ' ', LCD_COLS - n);
+  out[LCD_COLS] = 0;
+}
+
+void lcdRow(uint8_t row, const char *text) {
+  char line[LCD_COLS + 1];
+  fitLine(line, text);
+  if (strcmp(line, lcdShown[row]) == 0) return;
+  lcd.setCursor(0, row);
+  lcd.print(line);
+  memcpy(lcdShown[row], line, sizeof(line));
+}
+
+void renderLcd(const Snapshot &s, uint32_t now) {
+  char a[40];
+  char b[40];
+  char t[12];
+  char h[12];
+  if (s.tempValid) {
+    snprintf(t, sizeof(t), "%5.1f", s.temp);
+    snprintf(h, sizeof(h), "%3.0f", s.hum);
+  } else {
+    strlcpy(t, " --.-", sizeof(t));
+    strlcpy(h, " --", sizeof(h));
+  }
+  snprintf(b, sizeof(b), "T%sC I%5.2fA", t, s.current);
+
+  if (s.state == ST_FAULT) {
+    snprintf(a, sizeof(a), "FAULT %s", FAULT_SHORT[s.fault]);
+    if ((now / 1500) % 2 == 0) {
+      strlcpy(b, s.fault == F_ESTOP ? "Release E-stop" : "Send RESET", sizeof(b));
+    }
+  } else {
+    uint8_t page = (now / LCD_PAGE_MS) % 3;
+    if (page == 0) {
+      snprintf(a, sizeof(a), "%-4s %3d%% N%-5lu", STATE_SHORT[s.state], s.speed, (unsigned long)(s.count % 100000UL));
+    } else if (page == 1) {
+      uint8_t net = netLevel;
+      snprintf(a, sizeof(a), "Vib%5.1f/s H%s%%", s.vib, h);
+      snprintf(b, sizeof(b), "WiFi:%s MQTT:%s", net >= 1 ? "OK" : "--", net >= 2 ? "OK" : "--");
+    } else {
+      strlcpy(a, "Safety limits", sizeof(a));
+      snprintf(b, sizeof(b), "T%.0f I%.1f V%.0f", s.limits.temp, s.limits.current, s.limits.vib);
+    }
+  }
+  lcdRow(0, a);
+  lcdRow(1, b);
+}
+
+bool lcdStart() {
+  memset(lcdShown, 0, sizeof(lcdShown));
+  return lcd.begin(LCD_COLS, LCD_ROWS) == 0;
+}
+
+void displayTask(void *) {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setClock(LCD_I2C_HZ);
+  Wire.setTimeOut(LCD_I2C_TIMEOUT_MS);
+  bool ready = false;
+  uint32_t lastTry = (uint32_t)(0 - LCD_RETRY_MS);
+  uint32_t lastDraw = 0;
+  for (;;) {
+    uint32_t now = millis();
+    if (!ready) {
+      if (now - lastTry >= LCD_RETRY_MS) {
+        lastTry = now;
+        ready = lcdStart();
+        if (ready) {
+          lcdRow(0, "Smart Conveyor");
+          lcdRow(1, "Starting...");
+          vTaskDelay(pdMS_TO_TICKS(LCD_SPLASH_MS));
+        } else {
+          Serial.println("LCD not found on I2C");
+        }
+      }
+    } else if (now - lastDraw >= LCD_PERIOD_MS) {
+      lastDraw = now;
+      Snapshot s;
+      portENTER_CRITICAL(&snapMux);
+      s = snap;
+      portEXIT_CRITICAL(&snapMux);
+      renderLcd(s, now);
+    }
+    vTaskDelay(pdMS_TO_TICKS(50));
   }
 }
 
@@ -541,6 +642,7 @@ void setup() {
 
   updateSnapshot();
   xTaskCreatePinnedToCore(networkTask, "net", 8192, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(displayTask, "lcd", 4096, nullptr, 1, nullptr, 0);
 }
 
 void loop() {
