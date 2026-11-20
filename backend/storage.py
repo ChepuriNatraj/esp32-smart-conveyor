@@ -1,3 +1,4 @@
+import json
 import os
 import sqlite3
 import threading
@@ -31,7 +32,25 @@ CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT
 );
+CREATE TABLE IF NOT EXISTS ai_alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts REAL NOT NULL,
+    severity TEXT,
+    headline TEXT,
+    trigger TEXT,
+    model TEXT,
+    body TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_ai_alerts_ts ON ai_alerts(ts);
 """
+
+READING_EXTRA_COLUMNS = (
+    ("speed1", "INTEGER"),
+    ("speed2", "INTEGER"),
+    ("current1", "REAL"),
+    ("current2", "REAL"),
+)
+AI_ALERT_KEEP = 500
 
 RETENTION_SECONDS = 7 * 24 * 3600
 SHIFT_STARTS = (6, 14, 22)
@@ -49,14 +68,35 @@ class Storage:
         self.db.row_factory = sqlite3.Row
         with self.lock:
             self.db.executescript(SCHEMA)
+            self.migrate()
             self.db.commit()
         self.prune()
 
-    def insert_reading(self, ts, state, speed, temp, current, vib, total):
+    def migrate(self):
+        existing = {row["name"] for row in self.db.execute("PRAGMA table_info(readings)")}
+        for name, kind in READING_EXTRA_COLUMNS:
+            if name not in existing:
+                self.db.execute("ALTER TABLE readings ADD COLUMN %s %s" % (name, kind))
+
+    def insert_reading(self, ts, state, speed, temp, current, vib, total, motors=None):
+        motors = motors or {}
         with self.lock:
             self.db.execute(
-                "INSERT INTO readings VALUES (?,?,?,?,?,?,?)",
-                (ts, state, speed, temp, current, vib, total),
+                "INSERT INTO readings (ts, state, speed, temp, current, vib, total, speed1, speed2, current1, current2) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    ts,
+                    state,
+                    speed,
+                    temp,
+                    current,
+                    vib,
+                    total,
+                    motors.get("speed1"),
+                    motors.get("speed2"),
+                    motors.get("current1"),
+                    motors.get("current2"),
+                ),
             )
             self.db.commit()
 
@@ -81,11 +121,56 @@ class Storage:
             )
             self.db.commit()
 
+    def record_items(self, ts, delta, state):
+        hour = local_hour(ts)
+        with self.lock:
+            if delta > 0:
+                self.db.execute(
+                    "INSERT INTO production (hour_ts, items) VALUES (?, ?) "
+                    "ON CONFLICT(hour_ts) DO UPDATE SET items = items + excluded.items",
+                    (hour, delta),
+                )
+            for key, value in state.items():
+                self.db.execute(
+                    "INSERT INTO meta (key, value) VALUES (?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (key, str(value)),
+                )
+            self.db.commit()
+
+    def add_ai_alert(self, ts, severity, headline, trigger, model, body):
+        with self.lock:
+            cur = self.db.execute(
+                "INSERT INTO ai_alerts (ts, severity, headline, trigger, model, body) VALUES (?,?,?,?,?,?)",
+                (ts, severity, headline, trigger, model, json.dumps(body)),
+            )
+            self.db.execute(
+                "DELETE FROM ai_alerts WHERE id <= (SELECT MAX(id) FROM ai_alerts) - ?", (AI_ALERT_KEEP,)
+            )
+            self.db.commit()
+            return cur.lastrowid
+
+    def ai_alerts(self, limit=20):
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT id, ts, severity, headline, trigger, model, body FROM ai_alerts ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        out = []
+        for r in rows:
+            item = dict(r)
+            try:
+                item["body"] = json.loads(item["body"])
+            except (TypeError, ValueError):
+                item["body"] = {}
+            out.append(item)
+        return out
+
     def history(self, minutes, max_points=400):
         since = time.time() - minutes * 60
         with self.lock:
             rows = self.db.execute(
-                "SELECT ts, state, speed, temp, current, vib, total FROM readings "
+                "SELECT ts, state, speed, temp, current, vib, total, speed1, speed2, current1, current2 FROM readings "
                 "WHERE ts >= ? ORDER BY ts",
                 (since,),
             ).fetchall()

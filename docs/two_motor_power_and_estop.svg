@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="1180" height="780" fill="#ffffff"/>
+  <text x="20" y="30" font-size="18" font-weight="700" fill="#111827">Two-motor conveyor: power, grounds and hardware emergency stop</text>
+  <text x="20" y="50" fill="#6b7280">Design drawing, not bench-verified. Component values depend on your motors (see docs/UPGRADE_V2.md).</text>
+
+  <defs>
+    <marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>
+    <marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/></marker>
+    <marker id="am" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+
+  <rect x="20" y="80" width="170" height="90" rx="8" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="105" y="108" text-anchor="middle" font-weight="700">Laptop</text>
+  <text x="105" y="128" text-anchor="middle" fill="#374151">Mosquitto, Flask,</text>
+  <text x="105" y="145" text-anchor="middle" fill="#374151">SQLite, dashboard</text>
+  <text x="105" y="162" text-anchor="middle" fill="#374151">Gemini over internet</text>
+
+  <rect x="260" y="80" width="260" height="330" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="390" y="106" text-anchor="middle" font-weight="700">ESP32 DevKit (USB powered)</text>
+  <text x="390" y="130" text-anchor="middle" fill="#374151">3V3 rail: DHT22, IR, SW-420, TB6612 VCC</text>
+  <text x="390" y="150" text-anchor="middle" fill="#374151">VIN (5 V from USB): ACS712 x2, buzzer, LCD</text>
+  <text x="390" y="180" text-anchor="middle" fill="#374151">GPIO25/16  PWMA / PWMB</text>
+  <text x="390" y="198" text-anchor="middle" fill="#374151">GPIO26/27  AIN1,BIN1 / AIN2,BIN2 (shared)</text>
+  <text x="390" y="216" text-anchor="middle" fill="#374151">GPIO17  STBY + relay driver</text>
+  <text x="390" y="234" text-anchor="middle" fill="#374151">GPIO35 / GPIO34  ACS712 M1 / M2 (ADC1)</text>
+  <text x="390" y="252" text-anchor="middle" fill="#374151">GPIO13  E-stop sense (aux contact)</text>
+  <text x="390" y="270" text-anchor="middle" fill="#374151">GPIO14  START   GPIO39  STOP</text>
+  <text x="390" y="288" text-anchor="middle" fill="#374151">GPIO4 DHT22   GPIO32 IR   GPIO33 vibration</text>
+  <text x="390" y="306" text-anchor="middle" fill="#374151">GPIO18 buzzer  19/23 LEDs  21/22 LCD I2C</text>
+  <text x="390" y="340" text-anchor="middle" fill="#374151">Safety loop runs here with or without</text>
+  <text x="390" y="358" text-anchor="middle" fill="#374151">Wi-Fi, MQTT, Flask or Gemini</text>
+  <text x="390" y="392" text-anchor="middle" fill="#b45309">Loop watchdog resets a hung ESP32; STBY pull-down</text>
+
+  <line x1="190" y1="125" x2="260" y2="125" stroke="#2563eb" stroke-width="2" marker-end="url(#a3)"/>
+  <text x="225" y="116" text-anchor="middle" fill="#2563eb">USB 5 V</text>
+  <text x="225" y="146" text-anchor="middle" fill="#6b7280" font-size="11">+ data</text>
+  <path d="M105 170 L105 215 L225 215" fill="none" stroke="#6b7280" stroke-dasharray="6 4"/>
+  <text x="112" y="232" fill="#6b7280" font-size="11">Wi-Fi to router,</text>
+  <text x="112" y="246" fill="#6b7280" font-size="11">MQTT over LAN</text>
+
+  <rect x="620" y="80" width="190" height="64" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="715" y="106" text-anchor="middle" font-weight="700">Motor supply (external)</text>
+  <text x="715" y="126" text-anchor="middle" fill="#374151">V = motor rated voltage</text>
+
+  <rect x="620" y="170" width="190" height="40" rx="6" fill="#fff" stroke="#dc2626"/>
+  <text x="715" y="195" text-anchor="middle">Fuse (about 2x run current)</text>
+
+  <rect x="620" y="236" width="190" height="52" rx="6" fill="#fff" stroke="#dc2626"/>
+  <text x="715" y="258" text-anchor="middle" font-weight="700">Relay contact (NO)</text>
+  <text x="715" y="276" text-anchor="middle" fill="#374151" font-size="12">DC rating above both stall currents</text>
+
+  <rect x="620" y="320" width="190" height="90" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="715" y="344" text-anchor="middle" font-weight="700">TB6612FNG</text>
+  <text x="715" y="362" text-anchor="middle" fill="#374151" font-size="12">VM from relay, 470 uF at VM</text>
+  <text x="715" y="378" text-anchor="middle" fill="#374151" font-size="12">VCC 3V3, ch.A = M1, ch.B = M2</text>
+  <text x="715" y="394" text-anchor="middle" fill="#374151" font-size="12">1.2 A continuous per channel</text>
+
+  <line x1="715" y1="144" x2="715" y2="170" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="715" y1="210" x2="715" y2="236" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="715" y1="288" x2="715" y2="320" stroke="#dc2626" stroke-width="2.5" marker-end="url(#a5)"/>
+
+  <rect x="900" y="300" width="110" height="46" rx="6" fill="#fff" stroke="#6b7280"/>
+  <text x="955" y="320" text-anchor="middle" font-weight="700">ACS712 #1</text>
+  <text x="955" y="337" text-anchor="middle" fill="#374151" font-size="12">in motor 1 lead</text>
+  <rect x="900" y="372" width="110" height="46" rx="6" fill="#fff" stroke="#6b7280"/>
+  <text x="955" y="392" text-anchor="middle" font-weight="700">ACS712 #2</text>
+  <text x="955" y="409" text-anchor="middle" fill="#374151" font-size="12">in motor 2 lead</text>
+  <circle cx="1100" cy="323" r="30" fill="#fff" stroke="#374151" stroke-width="2"/>
+  <text x="1100" y="328" text-anchor="middle" font-weight="700">M1</text>
+  <circle cx="1100" cy="395" r="30" fill="#fff" stroke="#374151" stroke-width="2"/>
+  <text x="1100" y="400" text-anchor="middle" font-weight="700">M2</text>
+  <line x1="810" y1="340" x2="900" y2="323" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="1010" y1="323" x2="1070" y2="323" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="810" y1="392" x2="900" y2="395" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="1010" y1="395" x2="1070" y2="395" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="855" y="318" fill="#dc2626" font-size="11">OUT A</text>
+  <text x="855" y="418" fill="#dc2626" font-size="11">OUT B</text>
+
+  <line x1="520" y1="215" x2="620" y2="350" stroke="#2563eb" stroke-width="1.5" marker-end="url(#a3)"/>
+  <text x="535" y="290" fill="#2563eb" font-size="11" transform="rotate(48 535 290)">PWM, direction, STBY</text>
+  <path d="M955 346 L955 372" stroke="#6b7280"/>
+
+  <rect x="20" y="470" width="1140" height="170" rx="8" fill="#fffbeb" stroke="#b45309"/>
+  <text x="36" y="496" font-weight="700" fill="#92400e">Hardware emergency stop (works with the ESP32 off, hung or disconnected)</text>
+
+  <rect x="40" y="520" width="150" height="70" rx="6" fill="#fff" stroke="#b45309"/>
+  <text x="115" y="542" text-anchor="middle" font-weight="700">Coil supply</text>
+  <text x="115" y="560" text-anchor="middle" fill="#374151" font-size="12">motor supply if it matches</text>
+  <text x="115" y="576" text-anchor="middle" fill="#374151" font-size="12">the coil, else USB 5 V</text>
+
+  <rect x="260" y="520" width="190" height="70" rx="6" fill="#fff" stroke="#b45309"/>
+  <text x="355" y="542" text-anchor="middle" font-weight="700">E-stop mushroom, contact 1</text>
+  <text x="355" y="560" text-anchor="middle" fill="#374151" font-size="12">Normally closed, twist to release</text>
+  <text x="355" y="576" text-anchor="middle" fill="#374151" font-size="12">Carries only the coil current</text>
+
+  <rect x="520" y="520" width="180" height="70" rx="6" fill="#fff" stroke="#b45309"/>
+  <text x="610" y="542" text-anchor="middle" font-weight="700">Relay coil + 1N4007</text>
+  <text x="610" y="560" text-anchor="middle" fill="#374151" font-size="12">Diode across the coil,</text>
+  <text x="610" y="576" text-anchor="middle" fill="#374151" font-size="12">cathode to the supply side</text>
+
+  <rect x="770" y="520" width="190" height="70" rx="6" fill="#fff" stroke="#b45309"/>
+  <text x="865" y="542" text-anchor="middle" font-weight="700">NPN (2N2222 / BC547)</text>
+  <text x="865" y="560" text-anchor="middle" fill="#374151" font-size="12">Base: 1 k from GPIO17, 10 k to GND</text>
+  <text x="865" y="576" text-anchor="middle" fill="#374151" font-size="12">Emitter to GND</text>
+
+  <line x1="190" y1="555" x2="260" y2="555" stroke="#b45309" stroke-width="2" marker-end="url(#am)"/>
+  <line x1="450" y1="555" x2="520" y2="555" stroke="#b45309" stroke-width="2" marker-end="url(#am)"/>
+  <line x1="700" y1="555" x2="770" y2="555" stroke="#b45309" stroke-width="2" marker-end="url(#am)"/>
+
+  <rect x="990" y="520" width="150" height="70" rx="6" fill="#fff" stroke="#b45309"/>
+  <text x="1065" y="542" text-anchor="middle" font-weight="700">E-stop contact 2</text>
+  <text x="1065" y="560" text-anchor="middle" fill="#374151" font-size="12">NC aux block: GPIO13 to GND</text>
+  <text x="1065" y="576" text-anchor="middle" fill="#374151" font-size="12">Pressed or cut wire reads HIGH</text>
+
+  <text x="36" y="610" fill="#92400e" font-size="12">Pressing the button opens the coil path, so the relay drops and VM loses power with no software involved.</text>
+  <text x="36" y="628" fill="#92400e" font-size="12">After release nothing restarts: the relay stays open until the ESP32 raises GPIO17 again, which it does only after a reset and a start.</text>
+
+  <line x1="20" y1="665" x2="1160" y2="665" stroke="#111827" stroke-width="4"/>
+  <text x="20" y="690" font-weight="700">Common ground bus</text>
+  <text x="20" y="710" fill="#374151">Joined: laptop USB ground (through the ESP32), ESP32 GND, motor supply minus, TB6612 GND, both ACS712 GND,</text>
+  <text x="20" y="728" fill="#374151">all sensors, relay driver emitter, E-stop aux return. Motor current returns straight to the supply minus, not through the ESP32.</text>
+  <text x="20" y="756" fill="#6b7280" font-size="12">Colour key: red = motor power, blue = USB / logic, amber = emergency-stop chain.</text>
+  <line x1="390" y1="410" x2="390" y2="665" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="715" y1="410" x2="715" y2="665" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="955" y1="418" x2="955" y2="665" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="105" y1="170" x2="105" y2="190" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3"/>
+</svg>

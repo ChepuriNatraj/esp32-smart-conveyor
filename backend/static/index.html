@@ -29,7 +29,8 @@
       <span class="dot"></span><span id="state-text">STOPPED</span>
     </div>
     <dl class="meta">
-      <div><dt>Speed</dt><dd id="meta-speed">-</dd></div>
+      <div><dt>Speed M1 / M2</dt><dd id="meta-speed">-</dd></div>
+      <div><dt>Fault source</dt><dd id="meta-fault">-</dd></div>
       <div><dt>Uptime</dt><dd id="meta-uptime">-</dd></div>
       <div><dt>Wi-Fi</dt><dd id="meta-rssi">-</dd></div>
       <div><dt>E-stop</dt><dd id="meta-estop">-</dd></div>
@@ -45,7 +46,13 @@
       <p class="sub">limit -</p>
     </article>
     <article class="kpi" id="kpi-current">
-      <h2>Current</h2>
+      <h2>Motor 1 current</h2>
+      <div class="value"><b>-</b><span>A</span></div>
+      <div class="meter"><i></i></div>
+      <p class="sub">limit -</p>
+    </article>
+    <article class="kpi" id="kpi-current2">
+      <h2>Motor 2 current</h2>
       <div class="value"><b>-</b><span>A</span></div>
       <div class="meter"><i></i></div>
       <p class="sub">limit -</p>
@@ -95,6 +102,38 @@
         </div>
       </section>
 
+      <section class="card" id="ai-card" data-severity="none">
+        <div class="card-head">
+          <h2>AI maintenance advisor</h2>
+          <div class="head-tools">
+            <span class="sev" id="ai-sev">off</span>
+            <button type="button" class="btn small" id="btn-ai">Analyze now</button>
+          </div>
+        </div>
+        <p class="hint ai-status" id="ai-status">Loading advisor status.</p>
+        <div class="ai-body" id="ai-body" hidden>
+          <h3 id="ai-headline"></h3>
+          <p id="ai-summary"></p>
+          <p class="ai-trend" id="ai-trend"></p>
+          <div class="ai-cols">
+            <div>
+              <h4>Possible causes</h4>
+              <ul id="ai-causes"></ul>
+            </div>
+            <div>
+              <h4>Recommended actions</h4>
+              <ol id="ai-actions"></ol>
+            </div>
+          </div>
+          <p class="ai-meta" id="ai-meta"></p>
+        </div>
+        <details class="more" id="ai-history-wrap" hidden>
+          <summary>Earlier advisor notes</summary>
+          <ul class="ai-history" id="ai-history"></ul>
+        </details>
+        <p class="hint">Explains trends and suggests checks. It never controls the motors; the ESP32 safety limits work without it.</p>
+      </section>
+
       <section class="card">
         <div class="card-head">
           <h2>Events</h2>
@@ -126,33 +165,65 @@
           <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="Required for every command">
         </label>
         <div class="btn-row">
-          <button type="button" class="btn start" id="btn-start">Start</button>
-          <button type="button" class="btn stop" id="btn-stop">Stop</button>
+          <button type="button" class="btn start" id="btn-start">Start both</button>
+          <button type="button" class="btn stop" id="btn-stop">Stop both</button>
           <button type="button" class="btn reset" id="btn-reset">Reset</button>
         </div>
-        <div class="field">
-          <span>Belt speed <b id="speed-val">60</b>%</span>
-          <div class="inline">
-            <input type="range" id="speed" min="20" max="100" step="5" value="60" aria-label="Belt speed percent">
-            <button type="button" class="btn small" id="btn-speed">Set</button>
+        <div class="motor-box" id="motor-1" data-state="STOPPED">
+          <div class="motor-head">
+            <b>Motor 1</b>
+            <span class="mstate" id="mstate-1">-</span>
+            <span class="mnow" id="mnow-1">-</span>
           </div>
+          <div class="inline">
+            <button type="button" class="btn small start" id="btn-start-1">Start</button>
+            <button type="button" class="btn small stop" id="btn-stop-1">Stop</button>
+          </div>
+          <div class="field">
+            <span>Speed <b id="speed-val-1">60</b>%</span>
+            <div class="inline">
+              <input type="range" id="speed-1" min="20" max="100" step="5" value="60" aria-label="Motor 1 speed percent">
+              <button type="button" class="btn small" id="btn-speed-1">Set</button>
+            </div>
+          </div>
+          <p class="confirm" id="confirm-1" data-tone=""></p>
         </div>
+        <div class="motor-box" id="motor-2" data-state="STOPPED">
+          <div class="motor-head">
+            <b>Motor 2</b>
+            <span class="mstate" id="mstate-2">-</span>
+            <span class="mnow" id="mnow-2">-</span>
+          </div>
+          <div class="inline">
+            <button type="button" class="btn small start" id="btn-start-2">Start</button>
+            <button type="button" class="btn small stop" id="btn-stop-2">Stop</button>
+          </div>
+          <div class="field">
+            <span>Speed <b id="speed-val-2">60</b>%</span>
+            <div class="inline">
+              <input type="range" id="speed-2" min="20" max="100" step="5" value="60" aria-label="Motor 2 speed percent">
+              <button type="button" class="btn small" id="btn-speed-2">Set</button>
+            </div>
+          </div>
+          <p class="confirm" id="confirm-2" data-tone=""></p>
+        </div>
+        <p class="confirm" id="confirm-all" data-tone=""></p>
         <details class="more">
           <summary>Safety limits</summary>
           <fieldset class="limits">
             <label><span>Temp &deg;C</span><input type="number" id="lim-temp" step="0.5" min="30" max="100"></label>
-            <label><span>Current A</span><input type="number" id="lim-current" step="0.1" min="0.2" max="5"></label>
+            <label><span>Current A</span><input type="number" id="lim-current" step="0.1" min="0.2" max="1.2"></label>
             <label><span>Vibration /s</span><input type="number" id="lim-vib" step="0.5" min="1" max="50"></label>
             <div class="btn-row two">
               <button type="button" class="btn small" id="btn-limits">Apply</button>
-              <button type="button" class="btn small ghost" id="btn-calibrate">Zero current</button>
+              <button type="button" class="btn small ghost" id="btn-calibrate">Zero both sensors</button>
             </div>
           </fieldset>
         </details>
       </article>
 
       <article class="card" id="health-card">
-        <div class="card-head"><h2>Health</h2></div>
+        <div class="card-head"><h2>Predictive maintenance</h2></div>
         <div class="health">
           <svg viewBox="0 0 80 80" class="ring" aria-hidden="true">
             <circle cx="40" cy="40" r="34" class="ring-bg"/>
@@ -165,6 +236,7 @@
         </div>
         <p class="hint" id="health-hint">Learns normal current and vibration at each speed and flags drift early.</p>
         <ul class="anomalies" id="anomalies"></ul>
+        <ul class="motor-health" id="motor-health"></ul>
       </article>
 
       <article class="card">

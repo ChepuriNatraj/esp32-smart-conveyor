@@ -1,5 +1,8 @@
 # ESP32-Based Smart Conveyor Monitoring and Control with a Distributed IoT Dashboard
 
+> **Version 2 notice.** The conveyor now has two motors, per-motor current sensing, a hardware E-stop design, command acknowledgements and a Gemini advisor. Pin map, safety rules, MQTT topics and power wiring changed; see [UPGRADE_V2.md](UPGRADE_V2.md), which takes precedence over sections 3 to 6 and 12 of this document. Sections on the dashboard layout, predictive maintenance and the simulator still apply in principle.
+
+
 Project documentation: architecture, parts list, circuit connections, firmware, MQTT interface, server, dashboard, testing and troubleshooting.
 
 > **Recovery and safety notice:** This is recovered prototype documentation, not a bench-validated industrial circuit. Use [the checked connection reference](connections.png) and the firmware pin map for assembly. A normally-open GPIO stop button is NOT a safety-rated emergency stop; real machinery needs independent hardware power isolation. The saved 1.5 A software current limit needs review against the TB6612's 1.2 A continuous rating, motor stall current and thermal limits. The DHT22 reports local temperature, not motor winding temperature, and its read interval prevents instantaneous overtemperature detection. Do not expose the demo PIN, Flask development server or plain MQTT configuration to the public internet. Historical performance/compile statements below are original records; after recovery, the 20 unit tests were rerun successfully, but hardware and firmware compilation were not revalidated.

@@ -61,7 +61,7 @@ class HealthMonitor:
             "watching": watching,
         }
 
-    def update(self, t, state, fault, speed, temp, current, vib, limits):
+    def update(self, t, state, fault, speed, temp, current, vib, limits, bin_key=None):
         if state != "RUNNING":
             self.strikes = {"current": 0, "vib": 0}
             self.smooth_z = {"current": 0.0, "vib": 0.0}
@@ -78,7 +78,8 @@ class HealthMonitor:
         if temp is not None:
             self.temps.append((t, temp))
 
-        bin_key = int(speed // SPEED_BIN_PCT)
+        if bin_key is None:
+            bin_key = int(speed // SPEED_BIN_PCT)
         penalties = 0.0
         anomalies = []
         watching = []

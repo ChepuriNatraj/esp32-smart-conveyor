@@ -10,3 +10,4 @@ backend/data/
 !.env.example
 *.log
 .DS_Store
+.claude/tmp/

@@ -13,17 +13,22 @@
 #define TOPIC_EVENT "conveyor/event"
 #define TOPIC_STATUS "conveyor/status"
 #define TOPIC_CMD "conveyor/cmd"
+#define TOPIC_ACK "conveyor/ack"
 
 #define PIN_PWMA 25
 #define PIN_AIN1 26
 #define PIN_AIN2 27
+#define PIN_PWMB 16
 #define PIN_STBY 17
 
 #define PIN_DHT 4
-#define PIN_CURRENT 35
+#define PIN_CURRENT_1 35
+#define PIN_CURRENT_2 34
 #define PIN_IR 32
 #define PIN_VIB 33
 #define PIN_ESTOP 13
+#define PIN_BTN_START 14
+#define PIN_BTN_STOP 39
 
 #define PIN_SDA 21
 #define PIN_SCL 22
@@ -45,13 +50,24 @@
 #define MIN_SPEED_PCT 20
 #define DEFAULT_SPEED_PCT 60
 
+#define MOTOR_RATED_V 6.0f
+#define MOTOR_SUPPLY_V 6.0f
+#define MAX_DUTY_FRACTION ((MOTOR_RATED_V) >= (MOTOR_SUPPLY_V) ? 1.0f : (MOTOR_RATED_V) / (MOTOR_SUPPLY_V))
+
 #define ACS_MV_PER_A 185.0f
 #define ADC_DIVIDER_RATIO 1.5f
 #define CURRENT_SAMPLES 100
 #define CURRENT_PERIOD_MS 200
+#define ACS_PLAUSIBILITY_CHECK 1
+#define ACS_VALID_MIN_MV 500.0f
+#define ACS_VALID_MAX_MV 4600.0f
+#define ACS_ZERO_MIN_MV 2000.0f
+#define ACS_ZERO_MAX_MV 3000.0f
+#define ACS_FAIL_LIMIT 5
 
+#define DRIVER_MAX_CONTINUOUS_A 1.2f
 #define DEFAULT_LIMIT_TEMP_C 45.0f
-#define DEFAULT_LIMIT_CURRENT_A 1.5f
+#define DEFAULT_LIMIT_CURRENT_A 1.0f
 #define DEFAULT_LIMIT_VIB_PER_S 8.0f
 
 #define TEMP_RESET_MARGIN_C 3.0f
@@ -64,9 +80,18 @@
 #define IR_DEBOUNCE_US 60000
 #define VIB_DEBOUNCE_US 2000
 #define ESTOP_DEBOUNCE_MS 30
+#define ESTOP_PRESSED_LEVEL HIGH
+#define BTN_DEBOUNCE_MS 30
+#ifndef BTN_ENABLE
+#define BTN_ENABLE 0
+#endif
+#define RESET_HOLD_MS 3000
+#define LOOP_WDT_ENABLE 1
 
 #define TELEMETRY_PERIOD_MS 1000
 #define DHT_PERIOD_MS 2000
 #define WIFI_RETRY_MS 8000
 #define MQTT_RETRY_MS 3000
+#define MQTT_BUFFER_BYTES 1024
+#define TELEMETRY_JSON_BYTES 900
 #define BUZZER_MAX_MS 15000

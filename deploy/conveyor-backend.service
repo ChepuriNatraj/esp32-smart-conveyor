@@ -1,0 +1,15 @@
+[Unit]
+Description=Smart conveyor dashboard backend
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=CHANGE_ME_USER
+WorkingDirectory=/path/to/esp32-smart-conveyor
+ExecStart=/path/to/esp32-smart-conveyor/run_local.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
