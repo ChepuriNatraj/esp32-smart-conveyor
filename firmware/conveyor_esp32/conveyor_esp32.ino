@@ -4,8 +4,9 @@
 #include <DHT.h>
 #include <Preferences.h>
 #include <Wire.h>
-#include <hd44780.h>
-#include <hd44780ioClass/hd44780_I2Cexp.h>
+#include <stdarg.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 #include "config.h"
 
 enum State : uint8_t { ST_STOPPED, ST_RUNNING, ST_FAULT };
@@ -92,8 +93,7 @@ DHT dht(PIN_DHT, DHT22);
 Preferences prefs;
 WiFiClient wifiClient;
 PubSubClient mqtt(wifiClient);
-hd44780_I2Cexp lcd;
-char lcdShown[LCD_ROWS][LCD_COLS + 1];
+Adafruit_SSD1306 oled(OLED_WIDTH, OLED_HEIGHT, &Wire, -1);
 volatile uint8_t netLevel = 0;
 
 QueueHandle_t cmdQueue;
@@ -791,104 +791,136 @@ void networkTask(void *) {
   }
 }
 
-const char *const FAULT_SHORT[] = {"", "OVERTEMP", "OVERCURR", "VIBRATE", "E-STOP", "SENSOR"};
-const char *const STATE_SHORT[] = {"STOP", "RUN", "FALT"};
+const char *const FAULT_LONG[] = {"", "OVERTEMP", "OVERCURRENT", "VIBRATION", "E-STOP", "SENSOR"};
+const char *const STATE_LONG[] = {"STOPPED", "RUNNING", "FAULT"};
 
-void fitLine(char *out, const char *text) {
-  size_t n = strlen(text);
-  if (n > LCD_COLS) n = LCD_COLS;
-  memcpy(out, text, n);
-  memset(out + n, ' ', LCD_COLS - n);
-  out[LCD_COLS] = 0;
+struct OledFrame {
+  char row[OLED_ROWS][OLED_COLS + 1];
+};
+
+OledFrame oledShown;
+bool oledValid = false;
+
+void oledSet(OledFrame &f, uint8_t row, const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(f.row[row], OLED_COLS + 1, fmt, ap);
+  va_end(ap);
 }
 
-void lcdRow(uint8_t row, const char *text) {
-  char line[LCD_COLS + 1];
-  fitLine(line, text);
-  if (strcmp(line, lcdShown[row]) == 0) return;
-  lcd.setCursor(0, row);
-  lcd.print(line);
-  memcpy(lcdShown[row], line, sizeof(line));
-}
-
-void renderLcd(const Snapshot &s, uint32_t now) {
-  char a[48];
-  char b[48];
+void buildFrame(const Snapshot &s, uint32_t now, OledFrame &f) {
+  memset(&f, 0, sizeof(f));
   char t[12];
   char h[12];
   if (s.tempValid) {
-    snprintf(t, sizeof(t), "%5.1f", s.temp);
-    snprintf(h, sizeof(h), "%3.0f", s.hum);
+    snprintf(t, sizeof(t), "%.1f", s.temp);
+    snprintf(h, sizeof(h), "%.0f", s.hum);
   } else {
-    strlcpy(t, " --.-", sizeof(t));
-    strlcpy(h, " --", sizeof(h));
+    strlcpy(t, "--.-", sizeof(t));
+    strlcpy(h, "--", sizeof(h));
   }
 
   if (s.state == ST_FAULT) {
-    snprintf(a, sizeof(a), "FAULT %s", FAULT_SHORT[s.fault]);
-    if ((now / 1500) % 2 == 0) {
-      snprintf(b, sizeof(b), "T%sC I%.1f+%.1f", t, s.motor[0].current, s.motor[1].current);
-    } else if (s.fault == F_ESTOP) {
-      strlcpy(b, "Release E-stop", sizeof(b));
-    } else if (s.faultMotor) {
-      snprintf(b, sizeof(b), "M%u RESET needed", s.faultMotor);
+    oledSet(f, 0, "FAULT %s", FAULT_LONG[s.fault]);
+    if (s.faultMotor) {
+      oledSet(f, 1, "Motor %u", s.faultMotor);
     } else {
-      strlcpy(b, "RESET needed", sizeof(b));
+      oledSet(f, 1, "Whole conveyor");
     }
-  } else {
-    uint8_t page = (now / LCD_PAGE_MS) % 4;
-    if (page == 0) {
-      snprintf(a, sizeof(a), "%-4s %3d%% %3d%%", STATE_SHORT[s.state], s.motor[0].speed, s.motor[1].speed);
-      snprintf(b, sizeof(b), "N%-6lu T%sC", (unsigned long)(s.count % 1000000UL), t);
-    } else if (page == 1) {
-      snprintf(a, sizeof(a), "I1%5.2f I2%5.2f", s.motor[0].current, s.motor[1].current);
-      snprintf(b, sizeof(b), "Vib%5.1f/s H%s%%", s.vib, h);
-    } else if (page == 2) {
-      uint8_t net = netLevel;
-      snprintf(a, sizeof(a), "WiFi:%s MQTT:%s", net >= 1 ? "OK" : "--", net >= 2 ? "OK" : "--");
-      snprintf(b, sizeof(b), "Boot %lu", (unsigned long)s.boot);
-    } else {
-      strlcpy(a, "Safety limits", sizeof(a));
-      snprintf(b, sizeof(b), "T%.0f I%.1f V%.0f", s.limits.temp, s.limits.current, s.limits.vib);
-    }
+    oledSet(f, 2, "Temperature %s C", t);
+    oledSet(f, 3, "I1 %.2f  I2 %.2f A", s.motor[0].current, s.motor[1].current);
+    oledSet(f, 4, "%s", s.fault == F_ESTOP ? "Release the E-stop" : "Press RESET to clear");
+    return;
   }
-  lcdRow(0, a);
-  lcdRow(1, b);
+
+  uint8_t page = (now / OLED_PAGE_MS) % 4;
+  oledSet(f, 0, "%s  %u/4", STATE_LONG[s.state], page + 1);
+  if (page == 0) {
+    oledSet(f, 1, "Motor 1 %3d%%  %.2fA", s.motor[0].speed, s.motor[0].current);
+    oledSet(f, 2, "Motor 2 %3d%%  %.2fA", s.motor[1].speed, s.motor[1].current);
+    oledSet(f, 3, "Items %lu", (unsigned long)(s.count % 1000000UL));
+    oledSet(f, 4, "Temperature %s C", t);
+  } else if (page == 1) {
+    oledSet(f, 1, "Current 1 %.2f A", s.motor[0].current);
+    oledSet(f, 2, "Current 2 %.2f A", s.motor[1].current);
+    oledSet(f, 3, "Vibration %.1f /s", s.vib);
+    oledSet(f, 4, "Humidity %s %%", h);
+  } else if (page == 2) {
+    uint8_t net = netLevel;
+    oledSet(f, 1, "Wi-Fi  %s", net >= 1 ? "OK" : "--");
+    oledSet(f, 2, "MQTT   %s", net >= 2 ? "OK" : "--");
+    oledSet(f, 3, "Boot %lu", (unsigned long)s.boot);
+    oledSet(f, 4, "E-stop %s", s.estop ? "PRESSED" : "released");
+  } else {
+    oledSet(f, 1, "Temp limit %.0f C", s.limits.temp);
+    oledSet(f, 2, "Current limit %.1f A", s.limits.current);
+    oledSet(f, 3, "Vibration %.0f /s", s.limits.vib);
+  }
 }
 
-bool lcdStart() {
-  memset(lcdShown, 0, sizeof(lcdShown));
-  return lcd.begin(LCD_COLS, LCD_ROWS) == 0;
+void drawFrame(const OledFrame &f) {
+  if (oledValid && memcmp(&f, &oledShown, sizeof(f)) == 0) return;
+  oled.clearDisplay();
+  oled.fillRect(0, 0, OLED_WIDTH, OLED_HEADER_H, SSD1306_WHITE);
+  oled.setTextSize(1);
+  oled.setTextColor(SSD1306_BLACK);
+  oled.setCursor(1, 1);
+  oled.print(f.row[0]);
+  oled.setTextColor(SSD1306_WHITE);
+  for (uint8_t r = 1; r < OLED_ROWS; r++) {
+    int y = OLED_HEADER_H + 3 + (r - 1) * OLED_LINE_H;
+    if (y + 8 > OLED_HEIGHT) break;
+    oled.setCursor(0, y);
+    oled.print(f.row[r]);
+  }
+  oled.display();
+  memcpy(&oledShown, &f, sizeof(f));
+  oledValid = true;
+}
+
+bool oledStart() {
+  Wire.beginTransmission(OLED_ADDR);
+  if (Wire.endTransmission() != 0) return false;
+  if (!oled.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR, false, false)) return false;
+  oled.clearDisplay();
+  oled.display();
+  oledValid = false;
+  return true;
 }
 
 void displayTask(void *) {
   Wire.begin(PIN_SDA, PIN_SCL);
-  Wire.setClock(LCD_I2C_HZ);
-  Wire.setTimeOut(LCD_I2C_TIMEOUT_MS);
+  Wire.setClock(OLED_I2C_HZ);
+  Wire.setTimeOut(OLED_I2C_TIMEOUT_MS);
   bool ready = false;
-  uint32_t lastTry = (uint32_t)(0 - LCD_RETRY_MS);
+  uint32_t lastTry = (uint32_t)(0 - OLED_RETRY_MS);
   uint32_t lastDraw = 0;
   for (;;) {
     uint32_t now = millis();
     if (!ready) {
-      if (now - lastTry >= LCD_RETRY_MS) {
+      if (now - lastTry >= OLED_RETRY_MS) {
         lastTry = now;
-        ready = lcdStart();
+        ready = oledStart();
         if (ready) {
-          lcdRow(0, "Smart Conveyor");
-          lcdRow(1, "Starting...");
-          vTaskDelay(pdMS_TO_TICKS(LCD_SPLASH_MS));
+          OledFrame splash;
+          memset(&splash, 0, sizeof(splash));
+          oledSet(splash, 0, "SMART CONVEYOR");
+          oledSet(splash, 1, "Starting...");
+          drawFrame(splash);
+          vTaskDelay(pdMS_TO_TICKS(OLED_SPLASH_MS));
         } else {
-          Serial.println("LCD not found on I2C");
+          Serial.println("OLED not found on I2C");
         }
       }
-    } else if (now - lastDraw >= LCD_PERIOD_MS) {
+    } else if (now - lastDraw >= OLED_PERIOD_MS) {
       lastDraw = now;
       Snapshot s;
       portENTER_CRITICAL(&snapMux);
       s = snap;
       portEXIT_CRITICAL(&snapMux);
-      renderLcd(s, now);
+      OledFrame f;
+      buildFrame(s, now, f);
+      drawFrame(f);
     }
     vTaskDelay(pdMS_TO_TICKS(50));
   }
@@ -963,7 +995,7 @@ void setup() {
   updateSnapshot();
   if (LOOP_WDT_ENABLE) enableLoopWDT();
   xTaskCreatePinnedToCore(networkTask, "net", 8192, nullptr, 1, nullptr, 0);
-  xTaskCreatePinnedToCore(displayTask, "lcd", 4096, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(displayTask, "oled", 6144, nullptr, 1, nullptr, 0);
 }
 
 void loop() {

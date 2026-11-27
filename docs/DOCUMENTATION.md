@@ -42,7 +42,7 @@ A mini conveyor belt is driven by a DC geared motor. An ESP32 reads four sensors
 | Sensing | Motor temperature and humidity (DHT22), motor current (ACS712), vibration (SW-420), product counting (IR) |
 | Protection | Over-temperature, over-current (stall or jam), abnormal vibration, sensor failure, emergency-stop button. All enforced on the ESP32 itself |
 | Control | Start, stop, speed (20 to 100 percent PWM), fault reset, editable safety limits, current-sensor zero calibration |
-| Dashboard | Live status (RUNNING, STOPPED, FAULT, OFFLINE), six live readings, tabbed live charts, 16x2 LCD readout, alerts and fault history, hourly production chart, CSV export |
+| Dashboard | Live status (RUNNING, STOPPED, FAULT, OFFLINE), six live readings, tabbed live charts, OLED readout, alerts and fault history, hourly production chart, CSV export |
 | Distributed | MQTT broker plus server; any number of browsers see the same live data; commands protected by an operator PIN |
 | Analytics | Learns normal current and vibration per speed, flags drift; predicts overheating from the temperature trend; 0 to 100 health score |
 | Demo mode | Built-in simulator so the whole system can be shown without hardware |
@@ -98,7 +98,7 @@ All protection logic runs on the ESP32 in its own task. Wi-Fi, the broker, the s
 | --- | --- | --- |
 | `loop()` | 1 | Reads sensors, runs all safety checks, drives the motor, updates LEDs and buzzer, handles commands |
 | `networkTask` | 0 | Keeps Wi-Fi and MQTT connected, publishes telemetry every second, receives commands |
-| `displayTask` | 0 | Copies the snapshot every 250 ms and redraws only the LCD lines that changed. Finds the LCD again every 5 s if it was missing at boot |
+| `displayTask` | 0 | Copies the snapshot every 250 ms and redraws the OLED only when the text changed. Looks for the OLED again every 5 s if it did not answer at boot |
 | Command queue | | Network task puts commands in; control loop takes them out |
 | Event queue | | Control loop puts events (START, FAULT, ...) in; network task publishes them |
 | Snapshot | | Control loop writes the latest readings under a spinlock; network task copies them |
@@ -118,7 +118,7 @@ Because the two tasks only exchange data through queues and a snapshot, a slow o
 | 1 | DHT22 (AM2302) module | Temperature and humidity | Place against the motor housing |
 | 1 | SW-420 vibration module | Vibration pulses | Has a sensitivity potentiometer |
 | 1 | IR obstacle sensor module | Counts products | Output is LOW when an object is in front |
-| 1 | 16x2 LCD with I2C backpack | Local readout of state and readings | Address 0x27 or 0x3F, found automatically |
+| 1 | 0.96-inch I2C OLED module (SSD1306, 128x64) | Local readout of state and readings | Address 0x3C (0x3D on some). Runs from 3.3 V |
 | 1 | Push button (normally open) | Emergency stop | A real mushroom E-stop button can replace it |
 | 1 | Active buzzer, 5 V | Fault alarm | Driven through a transistor |
 | 1 | NPN transistor 2N2222 or BC547 | Buzzer driver | |
@@ -177,18 +177,18 @@ The diagram is in [circuit_diagram.svg](circuit_diagram.svg) with a PNG copy, [c
 | GPIO23 | 220 ohm resistor, then red LED anode. LED cathode to GND |
 | GPIO18 | 1 kohm resistor to the base of the NPN transistor. Emitter to GND. Buzzer minus to the collector, buzzer plus to 5 V |
 
-**16x2 I2C LCD (PCF8574 backpack)**
+**I2C OLED display (SSD1306)**
 
-| ESP32 pin | LCD backpack pin | Notes |
+| ESP32 pin | OLED pin | Notes |
 | --- | --- | --- |
 | GPIO21 | SDA | I2C data |
 | GPIO22 | SCL | I2C clock |
-| VIN (5 V) | VCC | Most backpacks need 5 V |
+| 3V3 | VCC | Use 3.3 V so SDA and SCL stay at 3.3 V |
 | GND | GND | Common ground |
 
-The backpack pull-up resistors are often tied to 5 V, which puts 5 V on the ESP32 SDA and SCL pins. Either remove the backpack pull-ups and use 3.3 V pull-ups, or put a level shifter on SDA and SCL. Turn the blue contrast trimmer on the backpack until the text shows.
+The pin order differs between modules (GND, VCC, SCL, SDA is common), so read the labels on yours. Most 0.96-inch 128x64 modules answer at address 0x3C and a few at 0x3D; change `OLED_ADDR` in `config.h` if yours differs. A 128x32 module also works if you set `OLED_HEIGHT` to 32, but only the header and the first two lines fit. The pull-up resistors on the module run from its own supply, so feeding it 3.3 V keeps the ESP32 pins safe. The firmware finds the display again every 5 s if it did not answer at boot.
 
-The LCD pages (changing every 2.5 s) are: state, speed and item count with temperature and current; vibration and humidity with Wi-Fi and MQTT status; the active safety limits. On a fault the screen stays on the fault name and alternates between the reset instruction and the readings.
+The OLED shows a header bar with the state and the page number, then up to five lines of text. The four pages (changing every 2.5 s) are: both motor speeds and currents with the item count and temperature; currents, vibration and humidity; Wi-Fi and MQTT status with the boot count and E-stop state; the active safety limits. On a fault the screen stays on the fault name and shows the motor, the readings and what to do (press RESET, or release the E-stop).
 
 ### 4.2 The ACS712 voltage divider (important)
 
@@ -214,7 +214,7 @@ If you use the 20 A (100 mV/A) or 30 A (66 mV/A) module, change `ACS_MV_PER_A` i
 | Rail | Source | Feeds |
 | --- | --- | --- |
 | 5 V | USB into the ESP32, available on the VIN pin | ACS712 VCC, buzzer plus |
-| 3V3 | ESP32 3V3 pin | DHT22, IR sensor, SW-420, TB6612 VCC, DHT22 pull-up |
+| 3V3 | ESP32 3V3 pin | DHT22, IR sensor, SW-420, OLED, TB6612 VCC, DHT22 pull-up |
 | VBAT | Motor supply plus (6 to 12 V) | ACS712 IP+ |
 | VMOT | ACS712 IP- | TB6612 VM |
 | GND | Everything | All grounds joined, including the motor supply minus |
@@ -258,7 +258,7 @@ Files: [firmware/conveyor_esp32/conveyor_esp32.ino](../firmware/conveyor_esp32/c
 1. Install the Arduino IDE 2.x.
 2. In Settings, add this URL to Additional Boards Manager URLs: `https://espressif.github.io/arduino-esp32/package_esp32_index.json`.
 3. Boards Manager: install **esp32 by Espressif Systems**, version **3.0 or newer** (the sketch uses the 3.x `ledcAttach` API).
-4. Library Manager: install **PubSubClient** (Nick O'Leary), **ArduinoJson** (version 7), **DHT sensor library** (Adafruit), **Adafruit Unified Sensor** and **hd44780** (Bill Perry, for the I2C LCD).
+4. Library Manager: install **PubSubClient** (Nick O'Leary), **ArduinoJson** (version 7), **DHT sensor library** (Adafruit), **Adafruit Unified Sensor**, **Adafruit GFX Library** and **Adafruit SSD1306** (for the OLED).
 5. Select the board **ESP32 Dev Module** and the right port.
 6. Edit `config.h`:
 
@@ -592,7 +592,7 @@ cd backend
 | --- | --- | --- |
 | 1 | Power the ESP32 with the motor supply off | Green LED blinks slowly. Dashboard shows the controller online |
 | 2 | Warm the DHT22 with a finger | Temperature rises on the dashboard |
-| 3 | Pass an object in front of the IR sensor | Count rises by one on the dashboard and the LCD |
+| 3 | Pass an object in front of the IR sensor | Count rises by one on the dashboard and the OLED |
 | 4 | Tap the table near the SW-420 | Vibration value jumps |
 | 5 | Press E-stop | Red LED and buzzer, FAULT: Emergency stop |
 | 6 | Release E-stop and press Reset | Fault clears, state STOPPED |

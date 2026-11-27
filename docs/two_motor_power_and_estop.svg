@@ -17,8 +17,8 @@
 
   <rect x="260" y="80" width="260" height="330" rx="8" fill="#eff6ff" stroke="#2563eb"/>
   <text x="390" y="106" text-anchor="middle" font-weight="700">ESP32 DevKit (USB powered)</text>
-  <text x="390" y="130" text-anchor="middle" fill="#374151">3V3 rail: DHT22, IR, SW-420, TB6612 VCC</text>
-  <text x="390" y="150" text-anchor="middle" fill="#374151">VIN (5 V from USB): ACS712 x2, buzzer, LCD</text>
+  <text x="390" y="130" text-anchor="middle" fill="#374151">3V3 rail: DHT22, IR, SW-420, OLED, TB6612</text>
+  <text x="390" y="150" text-anchor="middle" fill="#374151">VIN (5 V from USB): ACS712 x2, buzzer</text>
   <text x="390" y="180" text-anchor="middle" fill="#374151">GPIO25/16  PWMA / PWMB</text>
   <text x="390" y="198" text-anchor="middle" fill="#374151">GPIO26/27  AIN1,BIN1 / AIN2,BIN2 (shared)</text>
   <text x="390" y="216" text-anchor="middle" fill="#374151">GPIO17  STBY + relay driver</text>
@@ -26,7 +26,7 @@
   <text x="390" y="252" text-anchor="middle" fill="#374151">GPIO13  E-stop sense (aux contact)</text>
   <text x="390" y="270" text-anchor="middle" fill="#374151">GPIO14  START   GPIO39  STOP</text>
   <text x="390" y="288" text-anchor="middle" fill="#374151">GPIO4 DHT22   GPIO32 IR   GPIO33 vibration</text>
-  <text x="390" y="306" text-anchor="middle" fill="#374151">GPIO18 buzzer  19/23 LEDs  21/22 LCD I2C</text>
+  <text x="390" y="306" text-anchor="middle" fill="#374151">GPIO18 buzzer 19/23 LEDs 21/22 OLED I2C</text>
   <text x="390" y="340" text-anchor="middle" fill="#374151">Safety loop runs here with or without</text>
   <text x="390" y="358" text-anchor="middle" fill="#374151">Wi-Fi, MQTT, Flask or Gemini</text>
   <text x="390" y="392" text-anchor="middle" fill="#b45309">Loop watchdog resets a hung ESP32; STBY pull-down</text>

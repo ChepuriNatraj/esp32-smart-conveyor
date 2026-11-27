@@ -20,7 +20,7 @@ Contents: 1 Gap analysis, 2 Hardware, 3 Safety behaviour, 4 MQTT and REST contra
 | 8 | Independent current per motor | One sensor on the combined supply | One ACS712 per motor lead, per-motor limits, offsets, plausibility checks, trends and health baselines |
 | 9 | Safety extended to two motors and a hardware E-stop | Software only, single motor, E-stop on a GPIO | Per-motor overcurrent, fault names the motor, latch survives a restart, relay-based hardware E-stop, loop watchdog, current sensor plausibility check |
 | 10 | Independent ESP32 operation, physical buttons | Safety already ran on the ESP32 without the network | Physical START, STOP and 3 s hold-to-reset. All of it runs with no Wi-Fi, MQTT, Flask or Gemini |
-| 11 | Keep existing features | | Kept: MQTT, SQLite logging, predictive maintenance, production stats, charts, fault handling, LCD, simulator, CSV export. Changes to existing behaviour are listed in section 10 |
+| 11 | Keep existing features | | Kept: MQTT, SQLite logging, predictive maintenance, production stats, charts, fault handling, local display (now an I2C OLED, see section 10), simulator, CSV export. Changes to existing behaviour are listed in section 10 |
 
 ---
 
@@ -46,7 +46,7 @@ New parts compared with V1: a second ACS712 module with its own 10k/20k divider,
 | GPIO39 | STOP button to GND | Input only, needs an **external 10 kohm pull-up to 3V3** |
 | GPIO4, 32, 33 | DHT22, IR sensor, SW-420 | Unchanged |
 | GPIO18, 19, 23 | Buzzer, green LED, red LED | Unchanged |
-| GPIO21, 22 | LCD I2C | Unchanged (this is why the direction pins are shared) |
+| GPIO21, 22 | OLED I2C | Unchanged (this is why the direction pins are shared) |
 
 Why sharing the direction pins is fine: the belt only ever runs one way. If one motor turns the wrong way, swap that motor's two wires at its terminals. Stopping one motor alone leaves the direction pins as they are and sets that channel's PWM to 0, which the TB6612 treats as a short brake. Stopping both pulls STBY low and the motors coast.
 
@@ -58,8 +58,8 @@ Put one ACS712 in **each motor's own lead** (TB6612 output to ACS712 IP+, IP- to
 
 | Rail | Source | Feeds | Rule |
 | --- | --- | --- | --- |
-| 5 V | Laptop USB into the ESP32, VIN pin | Both ACS712, buzzer, LCD backlight | USB gives 500 mA nominally. Typical load is about 350 mA, with Wi-Fi bursts higher |
-| 3V3 | ESP32 regulator | DHT22, IR, SW-420, TB6612 VCC | Never power anything big from it |
+| 5 V | Laptop USB into the ESP32, VIN pin | Both ACS712, buzzer | USB gives 500 mA nominally. Typical load is about 350 mA, with Wi-Fi bursts higher |
+| 3V3 | ESP32 regulator | DHT22, IR, SW-420, OLED, TB6612 VCC | Never power anything big from it |
 | VMOT | **Separate external DC supply** | TB6612 VM only, through fuse and relay contact | Never from the ESP32 or USB |
 | GND | All of the above | Everything | One common ground bus |
 
@@ -79,7 +79,7 @@ The E-stop must work with the ESP32 off, hung or unplugged, so it does not depen
 1. A latching mushroom button with two normally-closed contact blocks.
 2. Contact 1 sits in series with the relay **coil** supply. The coil supply is the motor supply if you pick a relay with a matching coil voltage, otherwise USB 5 V (check the 500 mA budget, or use a powered hub). The coil path is: supply, contact 1, relay coil with a 1N4007 across it, NPN collector. NPN base is driven by GPIO17 through 1 kohm with 10 kohm to GND, emitter to GND.
 3. The relay's normally-open contact carries the motor supply to TB6612 VM. Pressing the button, losing the ESP32, or the firmware pulling GPIO17 low all open it.
-4. Contact 2 goes from GPIO13 to GND. Pressed, or a cut wire, reads HIGH and the firmware latches `ESTOP`. This keeps the dashboard and LCD informed and blocks restarts.
+4. Contact 2 goes from GPIO13 to GND. Pressed, or a cut wire, reads HIGH and the firmware latches `ESTOP`. This keeps the dashboard and OLED informed and blocks restarts.
 5. Release is by twisting the button. Nothing restarts when it is released: the fault stays latched until a reset, and the relay only closes again when the firmware raises GPIO17 after a start.
 
 If your E-stop is wired the old way (normally-open button to GND, pressed reads LOW) set `ESTOP_PRESSED_LEVEL` to `LOW` in `config.h`, but the normally-closed chain above is the fail-safe form. This is a design for an educational prototype. It has not been assessed against machinery standards such as ISO 13850 or IEC 60204-1 and must not be treated as a certified safety function.
@@ -193,7 +193,7 @@ Notes: the Flask development server and an unencrypted broker are for a trusted 
 The thresholds in `config.h` are conservative defaults, **not validated against your motors**. Record the results of each step.
 
 1. Unpowered: check polarity, continuity, the divider values, the STBY pull-down, the GPIO39 pull-up, and that the E-stop opens the relay coil path.
-2. USB only (no motor supply): sensors, LCD, buttons, E-stop sense. Press **Zero both sensors**; both should read about 0.00 A.
+2. USB only (no motor supply): sensors, OLED, buttons, E-stop sense. Press **Zero both sensors**; both should read about 0.00 A.
 3. Motor supply on, motors off the belt, lowest speed. Load one motor at a time and confirm the current appears on the **right** tile.
 4. Run both motors on the loaded belt at 20, 60 and 100 percent. Note each current. Set the current limit to 1.3 to 1.5 times the highest normal value and keep it at or below 1.2 A. If normal current is above about 0.8 A, change the driver.
 5. Stall one motor briefly at the lowest speed from a current-limited supply. Note the stall current, confirm the trip and the culprit motor, and feel the driver for heat.
@@ -213,8 +213,9 @@ What was run, on a development laptop:
 - An end-to-end run through a **real MQTT broker** (a pure-Python one, not Mosquitto) with the simulated ESP32 and the real backend: commands, acks, per-motor speeds in telemetry, fault attribution, reset, ESP32 restart and backend restart totals. 16 of 16 checks passed.
 - The dashboard was driven in a browser against the simulator: start, per-motor speed with confirmation, fault banner naming the motor, and an AI alert from a **fake** Gemini server.
 - The firmware logic was compiled on the PC against stub Arduino headers and exercised by `firmware/host_test/run.sh`: 44 checks covering independent speeds, acks, both-motor stop, per-motor overcurrent and grace, E-stop, over-temperature, vibration, sensor failures, buttons, reset by hold, fault restore after reboot and limits.
+- The same script then runs 16 display checks on the OLED code (a stub SSD1306 library records what is drawn): every page fits the 21-character width, speeds, count, limits and fault text appear where expected, an unchanged frame is not redrawn, a missing display is retried, and nothing is drawn below the bottom edge. These do not prove how the screen looks.
 
-What was **not** done: the sketch has not been compiled with the real ESP32 core (no toolchain installed here) or flashed; ArduinoJson, PubSubClient, LEDC, ADC, interrupt and flash behaviour are untested on real hardware; Mosquitto was not installed; the real Gemini API was never called (so the default model name and the response format are unconfirmed); no current, E-stop or stall test was done on a bench.
+What was **not** done: the OLED driver has never run on a real SSD1306 module (the I2C address, the 400 kHz bus clock, the 6144-byte display task stack and the module's pin order are untested); the sketch has not been compiled with the real ESP32 core (no toolchain installed here) or flashed; ArduinoJson, PubSubClient, LEDC, ADC, interrupt and flash behaviour are untested on real hardware; Mosquitto was not installed; the real Gemini API was never called (so the default model name and the response format are unconfirmed); no current, E-stop or stall test was done on a bench.
 
 ---
 
@@ -228,6 +229,7 @@ What was **not** done: the sketch has not been compiled with the real ESP32 core
 4. **Direction wiring.** Connect BIN1 and BIN2 to the same GPIO26 and GPIO27 as AIN1 and AIN2.
 5. **Stored values.** The latch, speeds, limits and boot counter live in the ESP32 flash. A previously saved current limit above 1.2 A is clamped. If you do not want an old latched fault, erase flash or reset it from the dashboard.
 6. `MOTOR_RATED_V` and `MOTOR_SUPPLY_V` default to 6 V each; set them to your values.
+7. **Display.** The 16x2 LCD was replaced by an I2C OLED on the same GPIO21 and GPIO22. In the Arduino IDE install **Adafruit GFX Library** and **Adafruit SSD1306** (the hd44780 library is no longer used). `config.h` assumes a 128x64 SSD1306 at address 0x3C (`OLED_WIDTH`, `OLED_HEIGHT`, `OLED_ADDR`); change them if your module differs. Power the module from 3V3.
 
 Behaviour changes and limits:
 

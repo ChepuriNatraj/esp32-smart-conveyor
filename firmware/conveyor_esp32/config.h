@@ -32,14 +32,19 @@
 
 #define PIN_SDA 21
 #define PIN_SCL 22
-#define LCD_COLS 16
-#define LCD_ROWS 2
-#define LCD_PERIOD_MS 250
-#define LCD_PAGE_MS 2500
-#define LCD_SPLASH_MS 1500
-#define LCD_RETRY_MS 5000
-#define LCD_I2C_HZ 100000
-#define LCD_I2C_TIMEOUT_MS 50
+#define OLED_WIDTH 128
+#define OLED_HEIGHT 64
+#define OLED_ADDR 0x3C
+#define OLED_COLS 21
+#define OLED_ROWS 6
+#define OLED_HEADER_H 10
+#define OLED_LINE_H 10
+#define OLED_PERIOD_MS 250
+#define OLED_PAGE_MS 2500
+#define OLED_SPLASH_MS 1500
+#define OLED_RETRY_MS 5000
+#define OLED_I2C_HZ 400000
+#define OLED_I2C_TIMEOUT_MS 50
 
 #define PIN_BUZZER 18
 #define PIN_LED_GREEN 19
