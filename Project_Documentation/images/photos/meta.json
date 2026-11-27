@@ -1,0 +1,51 @@
+{
+ "esp32": {
+  "title": "ESP32 Dev Board.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ESP32_Dev_Board.jpg",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "artist": "Edwiyanto"
+ },
+ "tb6612": {
+  "title": "TB6612FNG.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:TB6612FNG.jpg",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "artist": "Krishnav25"
+ },
+ "acs712": {
+  "title": "SparkFun ACS712 HallSensor 08882-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SparkFun_ACS712_HallSensor_08882-01.jpg",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "artist": "SparkFun"
+ },
+ "dht22": {
+  "title": "DHT22-Temperatur-Sensor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DHT22-Temperatur-Sensor.jpg",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "artist": "Ubahnverleih"
+ },
+ "estop": {
+  "title": "Emergency Stop.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Emergency_Stop.jpg",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "artist": "Biso"
+ },
+ "ir": {
+  "title": "IR Sensor and Arduino Connections.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:IR_Sensor_and_Arduino_Connections.jpg",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "artist": "JBers"
+ },
+ "oled": {
+  "title": "MicroSD card connected to Arduino nano with OLED display.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:MicroSD_card_connected_to_Arduino_nano_with_OLED_display.jpg",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "artist": "Turbospok"
+ }
+}

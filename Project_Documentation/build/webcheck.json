@@ -1,0 +1,303 @@
+[
+ [
+  "s01_ch1",
+  "Concurrently, digital vibration sensors register kinetic shock pulses associated with mechanical imbalance or bearing wear , while optical infrared sensors record discrete product passage to determine operational throughput.",
+  "\"associated with mechanical imbalance or bearing wear , while optical infrared sensors\"",
+  "ok",
+  []
+ ],
+ [
+  "s01_ch1",
+  "Operational and human safety risks: Inspecting running conveyors requires technical personnel to observe moving belts, rotating shafts, and energized electrical terminals, exposing technicians to mechanical pinch points and electrical shock hazards .",
+  "\"personnel to observe moving belts, rotating shafts, and energized electrical terminals, exposing\"",
+  "ok",
+  []
+ ],
+ [
+  "s01_ch1",
+  "Furthermore, generative artificial intelligence interfaces, such as the Google Gemini API , can be deployed at the supervisory level to ingest processed trend statistics, assess possible mechanical failure mechanisms, and deliver plain-language operational summaries to plant operators.",
+  "\"can be deployed at the supervisory level to ingest processed trend statistics\"",
+  "ok",
+  []
+ ],
+ [
+  "s01_ch1",
+  "Preventive maintenance schedules seek to mitigate these operational disruptions by mandating visual, acoustic, and thermal inspections at fixed calendar intervals.",
+  "\"to mitigate these operational disruptions by mandating visual, acoustic, and thermal inspections\"",
+  "ok",
+  []
+ ],
+ [
+  "s01_ch1",
+  "Cloud dependencies and operational overhead: Many published frameworks mandate persistent connections to proprietary cloud infrastructure , rendering them unsuitable for localized private area networks or cost-sensitive educational laboratories.",
+  "\"mandate persistent connections to proprietary cloud infrastructure , rendering them unsuitable for\"",
+  "ok",
+  []
+ ],
+ [
+  "s02_ch2",
+  "Decoupled, explainable AI advisory: While artificial intelligence models can interpret complex multi-variable drift patterns, safety integrity requires absolute isolation between analytical reasoning and motor actuation.",
+  "\"intelligence models can interpret complex multi-variable drift patterns, safety integrity requires absolute\"",
+  "ok",
+  []
+ ],
+ [
+  "s02_ch2",
+  "As documented in the manufacturer specifications , the ESP32 integrates a dual-core 32-bit Xtensa LX6 microprocessor operating up to 240 MHz, accompanied by integrated 2.4 GHz Wi-Fi, multiple analogue-to-digital converter (ADC) channels, and dedicated hardware pulse-width modulation (PWM) peripherals.",
+  "\"Xtensa LX6 microprocessor operating up to 240 MHz, accompanied by integrated 2.4\"",
+  "ok",
+  []
+ ],
+ [
+  "s02_ch2",
+  "Local-first safety execution: Machine protection must not depend on network reachability, cloud uptime, or broker performance.",
+  "\"execution: Machine protection must not depend on network reachability, cloud uptime, or\"",
+  "ok",
+  []
+ ],
+ [
+  "s02_ch2",
+  "Condition monitoring in automated material handling traditionally relied on periodic manual inspection or hardwired protection switches.",
+  "\"in automated material handling traditionally relied on periodic manual inspection or hardwired\"",
+  "ok",
+  []
+ ],
+ [
+  "s03_ch3a",
+  "It powers the DHT22, the IR obstacle module, the SW-420 vibration sensor, the TB6612FNG logic supply (VCC), and peripheral pull-up circuits.",
+  "\"the IR obstacle module, the SW-420 vibration sensor, the TB6612FNG logic supply\"",
+  "ok",
+  []
+ ],
+ [
+  "s03_ch3a",
+  "Direction control pins are shared across both channels: GPIO26 drives AIN1 and BIN1 simultaneously, while GPIO27 drives AIN2 and BIN2.",
+  "\"shared across both channels: GPIO26 drives AIN1 and BIN1 simultaneously, while GPIO27\"",
+  "ok",
+  []
+ ],
+ [
+  "s03_ch3a",
+  "A central tenet of the system design is that safety-critical protection runs strictly on the ESP32.",
+  "\"tenet of the system design is that safety-critical protection runs strictly on\"",
+  "ok",
+  []
+ ],
+ [
+  "s03_ch3a",
+  "Hardwired Actuator Power Isolation: Contact Block 1 is wired in series with the excitation coil of a power relay.",
+  "\"Isolation: Contact Block 1 is wired in series with the excitation coil\"",
+  "ok",
+  []
+ ],
+ [
+  "s03_ch3a",
+  "For supervisory monitoring, data logging, and operator interaction, the ESP32 connects to a local 2.4 GHz Wi-Fi network and publishes telemetry and event packets to an Eclipse Mosquitto MQTT broker .",
+  "\"ESP32 connects to a local 2.4 GHz Wi-Fi network and publishes telemetry\"",
+  "ok",
+  []
+ ],
+ [
+  "s04_ch3b",
+  "The firmware executed by the ESP32 microcontroller  is structured around the FreeRTOS symmetric multiprocessing environment natively supported by the dual-core Xtensa LX6 architecture.",
+  "\"ESP32 microcontroller is structured around the FreeRTOS symmetric multiprocessing environment natively supported\"",
+  "ok",
+  []
+ ],
+ [
+  "s04_ch3b",
+  "The emergency-stop mechanism is an educational prototype and has not been evaluated against industrial safety standards such as ISO 13850  or IEC 60204-1 .",
+  "\"prototype and has not been evaluated against industrial safety standards such as\"",
+  "ok",
+  []
+ ],
+ [
+  "s04_ch3b",
+  "When any trigger condition in Table 3.3 is met, the firmware executes a universal shutdown sequence:",
+  "\"trigger condition in Table 3.3 is met, the firmware executes a universal\"",
+  "ok",
+  []
+ ],
+ [
+  "s04_ch3b",
+  "This removes the latency of waiting for the periodic 1 Hz telemetry cycle, allowing the web dashboard to update command state indicators without delay.",
+  "\"for the periodic 1 Hz telemetry cycle, allowing the web dashboard to\"",
+  "ok",
+  []
+ ],
+ [
+  "s05_ch3c",
+  "Host power management: If the host computer enters a sleep or suspended state, background logging, analytics, and dashboard streaming halt.",
+  "\"the host computer enters a sleep or suspended state, background logging, analytics\"",
+  "ok",
+  []
+ ],
+ [
+  "s05_ch3c",
+  "The entire architecture is designed to operate locally on a personal computer or single-board computer without requiring public internet access or external cloud services.",
+  "\"operate locally on a personal computer or single-board computer without requiring public\"",
+  "ok",
+  []
+ ],
+ [
+  "s05_ch3c",
+  "Visual limit bars under current, temperature, and vibration shift from green to amber at 70% of the active limit, turning red when the threshold is reached.",
+  "\"vibration shift from green to amber at 70% of the active limit\"",
+  "ok",
+  []
+ ],
+ [
+  "s05_ch3c",
+  "The firmware has not been compiled using the official Espressif ESP32 toolchain or flashed to physical hardware, and the dual-motor hardware circuit has not undergone physical bench testing.",
+  "\"official Espressif ESP32 toolchain or flashed to physical hardware, and the dual-motor\"",
+  "ok",
+  []
+ ],
+ [
+  "s05_ch3c",
+  "It serves as a central integration hub between the hardware messaging interface and operator-facing client applications.",
+  "\"as a central integration hub between the hardware messaging interface and operator-facing\"",
+  "ok",
+  []
+ ],
+ [
+  "s06_ch4",
+  "Furthermore, the DHT22 measures local air temperature near the motor chassis rather than internal armature winding temperature, introducing significant thermal lag .",
+  "\"air temperature near the motor chassis rather than internal armature winding temperature\"",
+  "ok",
+  []
+ ],
+ [
+  "s06_ch4",
+  "Message broker deployment: Distributed tests utilised an in-memory Python broker rather than a dedicated Mosquitto service configured with access control lists and authentication .",
+  "\"an in-memory Python broker rather than a dedicated Mosquitto service configured with\"",
+  "ok",
+  []
+ ],
+ [
+  "s06_ch4",
+  "All results, performance characteristics, and verification outcomes presented in this chapter represent host-based unit tests, PC-compiled logic checks, and software-driven simulations.",
+  "\"and verification outcomes presented in this chapter represent host-based unit tests, PC-compiled\"",
+  "ok",
+  []
+ ],
+ [
+  "s06_ch4",
+  "Physical bench testing: Verification of physical wiring, motor drivers, sensor modules, and electromechanical emergency isolation on the test bench.",
+  "\"Verification of physical wiring, motor drivers, sensor modules, and electromechanical emergency isolation\"",
+  "ok",
+  []
+ ],
+ [
+  "s07_ch5",
+  "Message routing (Mosquitto ), relational persistence (SQLite ), and supervisory presentation (Flask ) execute entirely on a local host workstation.",
+  "\"relational persistence (SQLite ), and supervisory presentation (Flask ) execute entirely on\"",
+  "ok",
+  []
+ ],
+ [
+  "s07_ch5",
+  "Maintenance trainees can observe current and vibration variations across discrete speed bands, evaluate z-score statistical anomaly detection, and observe early warning indications generated when mechanical friction or thermal stress is induced.",
+  "\"discrete speed bands, evaluate z-score statistical anomaly detection, and observe early warning\"",
+  "ok",
+  []
+ ],
+ [
+  "s07_ch5",
+  "Students can inspect dual-motor pulse-width modulation (PWM) speed regulation, evaluate thermal accumulation across motor enclosures, observe Hall-effect current transduction using the ACS712 , and examine vibration event counting via an SW-420 digital sensor.",
+  "\"thermal accumulation across motor enclosures, observe Hall-effect current transduction using the ACS712\"",
+  "ok",
+  []
+ ],
+ [
+  "s07_ch5",
+  "The advantages of this design stem directly from specific structural features implemented in the firmware and backend codebases.",
+  "\"this design stem directly from specific structural features implemented in the firmware\"",
+  "ok",
+  []
+ ],
+ [
+  "s08_ch6",
+  "Although the present circuit incorporates a dual-contact switch, a relay isolation contact, and software status monitoring, it has not been validated against established machinery standards.",
+  "\"dual-contact switch, a relay isolation contact, and software status monitoring, it has\"",
+  "ok",
+  []
+ ],
+ [
+  "s08_ch6",
+  "The SW-420 switch registers vibration purely as discrete pulse transitions, providing no frequency or amplitude information.",
+  "\"switch registers vibration purely as discrete pulse transitions, providing no frequency or\"",
+  "ok",
+  []
+ ],
+ [
+  "s08_ch6",
+  "Mechanical tuning is also required: the potentiometer of the SW-420 vibration switch must be adjusted to reject nominal conveyor vibration while registering persistent shocks, and the optical infrared sensor debounce interval must be confirmed against operational product spacing.",
+  "\"be adjusted to reject nominal conveyor vibration while registering persistent shocks, and\"",
+  "ok",
+  []
+ ],
+ [
+  "s08_ch6",
+  "Replacing this module with a triaxial digital accelerometer allows continuous calculation of root-mean-square (RMS) acceleration and Fast Fourier Transform (FFT) spectral distributions, enabling embedded TinyML anomaly detection on the ESP32 .",
+  "\"continuous calculation of root-mean-square (RMS) acceleration and Fast Fourier Transform (FFT) spectral\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "Motor currents are monitored independently by placing an ACS712-05B sensor  in series with each motor lead (driver output to IP+, returning from IP- to the motor).",
+  "\"an ACS712-05B sensor in series with each motor lead (driver output to\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "The immediate priority is compiling firmware with the production ESP32 toolchain, conducting physical bench testing, and calibrating digital filters on physical conveyor hardware.",
+  "\"firmware with the production ESP32 toolchain, conducting physical bench testing, and calibrating\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "Because physical bench deployment has not yet been conducted, system verification is established through comprehensive host-level testing.",
+  "\"bench deployment has not yet been conducted, system verification is established through\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "Supervisory anomaly detection relies on statistical and distance-based methodologies, as surveyed by Chandola, Banerjee, and Kumar .",
+  "\"detection relies on statistical and distance-based methodologies, as surveyed by Chandola, Banerjee\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "However, modern manufacturing frameworks increasingly adopt Internet of Things (IoT) paradigms  and cyber-physical systems (CPS) architectures  to achieve continuous, granular observation of equipment health by interfacing physical machines with networked computation.",
+  "\"(IoT) paradigms and cyber-physical systems (CPS) architectures to achieve continuous, granular observation\"",
+  "ok",
+  []
+ ],
+ [
+  "s09_paper",
+  "The implementation successfully passes 54 Python unit tests, 44 PC-hosted firmware logic checks, and 16 broker integration trials, validating fail-safe latching, command handshakes, and diagnostic isolation without relying on unverified hardware claims.",
+  "\"firmware logic checks, and 16 broker integration trials, validating fail-safe latching, command\"",
+  "ok",
+  []
+ ],
+ [
+  "s00_abstract",
+  "Under a strict local-safety architecture, all protection interlocks, including per-motor overcurrent, thermal limits, excessive vibration, sensor plausibility checks, and an educational relay-based emergency stop, execute directly on the ESP32 to guarantee immediate de-energization independently of network state.",
+  "\"limits, excessive vibration, sensor plausibility checks, and an educational relay-based emergency stop\"",
+  "ok",
+  []
+ ],
+ [
+  "s00_abstract",
+  "Because physical bench testing, target toolchain compilation, and hardware flashing were not performed, system functionality is reported solely from simulation and host testing.",
+  "\"toolchain compilation, and hardware flashing were not performed, system functionality is reported\"",
+  "ok",
+  []
+ ]
+]

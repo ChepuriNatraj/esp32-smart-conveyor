@@ -1,0 +1,74 @@
+test_bearing_wear_is_flagged_before_the_trip (test_logic.Analytics.test_bearing_wear_is_flagged_before_the_trip) ... ok
+test_normal_run_has_no_false_alarms (test_logic.Analytics.test_normal_run_has_no_false_alarms) ... ok
+test_slow_overheat_gives_a_countdown_before_the_trip (test_logic.Analytics.test_slow_overheat_gives_a_countdown_before_the_trip) ... ok
+test_ack_is_forwarded_once_with_the_tracked_command (test_logic.CommandAcknowledgement.test_ack_is_forwarded_once_with_the_tracked_command) ... ok
+test_simulation_command_round_trip_returns_ack_and_fresh_telemetry (test_logic.CommandAcknowledgement.test_simulation_command_round_trip_returns_ack_and_fresh_telemetry) ... ok
+test_unconfirmed_command_times_out_and_is_logged (test_logic.CommandAcknowledgement.test_unconfirmed_command_times_out_and_is_logged) ... ok
+test_accepts_known_commands (test_logic.CommandValidation.test_accepts_known_commands) ... ok
+test_limits_payload_only_has_given_keys (test_logic.CommandValidation.test_limits_payload_only_has_given_keys) ... ok
+test_rejects_bad_input (test_logic.CommandValidation.test_rejects_bad_input) ... ok
+test_motor_field_is_validated_and_passed_through (test_logic.CommandValidationMotors.test_motor_field_is_validated_and_passed_through) ... ok
+test_advisor_has_no_path_to_the_motors (test_logic.GeminiAdvisor.test_advisor_has_no_path_to_the_motors) ... ok
+test_bad_model_answer_becomes_an_error_not_an_alert (test_logic.GeminiAdvisor.test_bad_model_answer_becomes_an_error_not_an_alert) ... ok
+test_event_trigger_inside_the_gap_is_deferred_not_dropped (test_logic.GeminiAdvisor.test_event_trigger_inside_the_gap_is_deferred_not_dropped) ... ok
+test_failure_is_reported_without_raising_and_rate_limit_backs_off (test_logic.GeminiAdvisor.test_failure_is_reported_without_raising_and_rate_limit_backs_off) ... ok
+test_hub_context_has_what_gemini_needs_and_no_secrets (test_logic.GeminiAdvisor.test_hub_context_has_what_gemini_needs_and_no_secrets) ... ok
+test_manual_request_uses_the_short_gap_and_wins_priority (test_logic.GeminiAdvisor.test_manual_request_uses_the_short_gap_and_wins_priority) ... ok
+test_no_key_means_disabled_and_nothing_is_queued (test_logic.GeminiAdvisor.test_no_key_means_disabled_and_nothing_is_queued) ... ok
+test_parse_alert_cleans_and_bounds_the_model_output (test_logic.GeminiAdvisor.test_parse_alert_cleans_and_bounds_the_model_output) ... ok
+test_periodic_analysis_is_skipped_while_the_conveyor_is_not_running (test_logic.GeminiAdvisor.test_periodic_analysis_is_skipped_while_the_conveyor_is_not_running) ... ok
+test_successful_analysis_is_stored_and_published (test_logic.GeminiAdvisor.test_successful_analysis_is_stored_and_published) ... ok
+test_client_retries_without_json_mode_when_the_field_is_rejected (test_logic.GeminiHttpClient.test_client_retries_without_json_mode_when_the_field_is_rejected) ... ok
+test_http_error_and_unreachable_server_become_ai_errors (test_logic.GeminiHttpClient.test_http_error_and_unreachable_server_become_ai_errors) ... ok
+test_request_shape_and_response_parsing (test_logic.GeminiHttpClient.test_request_shape_and_response_parsing) ... ok
+test_kolkata_0600_shift_keeps_first_ten_minutes (test_logic.LocalProductionHours.test_kolkata_0600_shift_keeps_first_ten_minutes) ... ok
+test_kolkata_1400_shift_keeps_first_ten_minutes (test_logic.LocalProductionHours.test_kolkata_1400_shift_keeps_first_ten_minutes) ... ok
+test_kolkata_2200_shift_keeps_first_ten_minutes (test_logic.LocalProductionHours.test_kolkata_2200_shift_keeps_first_ten_minutes) ... ok
+test_kolkata_midnight_keeps_first_ten_minutes_in_today (test_logic.LocalProductionHours.test_kolkata_midnight_keeps_first_ten_minutes_in_today) ... /home/user/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ea1f0773d0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ea1f077a60>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ea1f077f10>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ea1f077d30>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/unittest/mock.py:2259: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x70ea1f0dc310>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_old_readings_table_gains_motor_columns_and_keeps_rows (test_logic.OldDatabaseMigration.test_old_readings_table_gains_motor_columns_and_keeps_rows) ... ok
+test_legacy_controller_without_boot_id_still_handles_reset (test_logic.ProductCounting.test_legacy_controller_without_boot_id_still_handles_reset) ... ok
+test_per_motor_data_reaches_telemetry_history_and_health (test_logic.ProductCounting.test_per_motor_data_reaches_telemetry_history_and_health) ... ok
+test_restart_is_detected_even_when_new_count_is_higher (test_logic.ProductCounting.test_restart_is_detected_even_when_new_count_is_higher) ... ok
+test_single_motor_payload_is_still_accepted (test_logic.ProductCounting.test_single_motor_payload_is_still_accepted) ... ok
+test_total_and_items_counted_while_backend_was_down_survive_a_backend_restart (test_logic.ProductCounting.test_total_and_items_counted_while_backend_was_down_survive_a_backend_restart) ... ok
+test_total_survives_controller_restart (test_logic.ProductCounting.test_total_survives_controller_restart) ... ok
+test_estop_must_be_released_before_reset (test_logic.SafetyLogic.test_estop_must_be_released_before_reset) ... ok
+test_jam_trips_overcurrent_immediately (test_logic.SafetyLogic.test_jam_trips_overcurrent_immediately) ... ok
+test_limits_are_validated (test_logic.SafetyLogic.test_limits_are_validated) ... ok
+test_out_of_range_speed_is_rejected_not_clamped (test_logic.SafetyLogic.test_out_of_range_speed_is_rejected_not_clamped) ... ok
+test_overtemp_trips_and_latches (test_logic.SafetyLogic.test_overtemp_trips_and_latches) ... ok
+test_reset_rejected_while_hot_then_accepted_when_cool (test_logic.SafetyLogic.test_reset_rejected_while_hot_then_accepted_when_cool) ... ok
+test_start_rejected_while_fault_latched (test_logic.SafetyLogic.test_start_rejected_while_fault_latched) ... ok
+test_start_runs_and_counts_items (test_logic.SafetyLogic.test_start_runs_and_counts_items) ... ok
+test_vibration_needs_several_samples (test_logic.SafetyLogic.test_vibration_needs_several_samples) ... ok
+test_production_buckets_and_counters (test_logic.StorageTests.test_production_buckets_and_counters) ... ok
+test_speed_changes_are_flagged_and_short_series_are_unclear (test_logic.TrendSummary.test_speed_changes_are_flagged_and_short_series_are_unclear) ... ok
+test_steady_rise_is_reported_as_rising_and_flat_as_flat (test_logic.TrendSummary.test_steady_rise_is_reported_as_rising_and_flat_as_flat) ... ok
+test_current_limit_cannot_exceed_driver_rating (test_logic.TwoMotorLogic.test_current_limit_cannot_exceed_driver_rating) ... ok
+test_fault_latches_start_is_refused_and_reset_stops_both (test_logic.TwoMotorLogic.test_fault_latches_start_is_refused_and_reset_stops_both) ... ok
+test_fault_survives_a_controller_restart_and_count_restarts (test_logic.TwoMotorLogic.test_fault_survives_a_controller_restart_and_count_restarts) ... ok
+test_jam_on_motor_two_stops_both_and_names_the_motor (test_logic.TwoMotorLogic.test_jam_on_motor_two_stops_both_and_names_the_motor) ... ok
+test_motor_one_current_is_independent_of_motor_two (test_logic.TwoMotorLogic.test_motor_one_current_is_independent_of_motor_two) ... ok
+test_motors_start_stop_and_set_speed_independently (test_logic.TwoMotorLogic.test_motors_start_stop_and_set_speed_independently) ... ok
+test_speed_change_is_acknowledged_and_visible_in_telemetry (test_logic.TwoMotorLogic.test_speed_change_is_acknowledged_and_visible_in_telemetry) ... ok
+test_unknown_motor_is_rejected (test_logic.TwoMotorLogic.test_unknown_motor_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 7.331s
+
+OK

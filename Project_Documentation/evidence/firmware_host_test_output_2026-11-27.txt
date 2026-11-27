@@ -1,0 +1,57 @@
+--- start, independent speeds, acks
+ok:   start both acked
+ok:   driver enabled, shared direction pins set
+ok:   both channels at default 60 percent
+ok:   motor 2 speed acked
+ok:   only motor 2 PWM changed 60 to 70
+ok:   motor 1 now 40, motor 2 still 70
+ok:   out of range speed rejected, duty unchanged
+ok:   motor 1 stopped alone, motor 2 keeps running
+ok:   stop both puts driver in standby
+--- per-motor overcurrent stops both and names the motor
+ok:   motor 2 hard overcurrent latched, motor 2 blamed
+ok:   both motors off and driver in standby
+ok:   fault written to flash
+ok:   fault stays latched when the current falls
+ok:   start refused while latched
+ok:   explicit reset clears the latch and stays stopped
+ok:   flash latch cleared
+--- sustained overcurrent needs 0.5 s, grace skips the start surge
+ok:   surge during the 1.5 s start grace does not trip
+ok:   1.2 A on motor 1 not tripped before 0.5 s
+ok:   1.2 A sustained trips motor 1
+ok:   motor 2 overcurrent is ignored while motor 2 is stopped
+--- speed increase restarts grace, decrease does not
+ok:   surge right after a speed increase is tolerated
+--- emergency stop
+ok:   e-stop contact opening stops both within 100 ms
+ok:   reset refused while e-stop pressed
+ok:   releasing e-stop alone does not restart anything
+ok:   reset accepted after release
+ok:   e-stop already pressed at power up latches a fault
+--- temperature, vibration, sensor failures
+ok:   over temperature trips
+ok:   reset refused while still hot
+ok:   reset accepted once cooled
+ok:   vibration above limit for 3 s trips
+ok:   dead temperature sensor trips while running
+--- current sensor plausibility
+ok:   motor 2 start refused with a dead current sensor
+ok:   motor 1 can still start
+ok:   current sensor going out of range while running trips, motor 1 blamed
+--- physical buttons work with no network
+ok:   START button starts both motors
+ok:   STOP button stops both motors
+ok:   fault latched for button test
+ok:   short START press cannot clear or restart a latched fault
+ok:   holding START 3 s resets the fault and leaves the belt stopped
+--- latched fault survives a restart
+ok:   tripped
+ok:   fault restored from flash after reboot
+--- limits
+ok:   current limit above the driver rating refused
+ok:   valid current limit applied
+--- boot counter
+ok:   boot id incremented
+
+44 checks, 0 failed
