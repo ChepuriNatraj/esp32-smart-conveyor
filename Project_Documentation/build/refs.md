@@ -2,7 +2,7 @@
    (Review of IoT, cloud, edge, ML and TinyML for conveyor predictive maintenance; sensing of vibration, temperature, current, voltage.)
 [2] M. Wang, K. Shen, C. Tai, Q. Zhang, Z. Yang, and C. Guo, "Research on fault diagnosis system for belt conveyor based on internet of things and the LightGBM model," PLOS ONE, vol. 18, no. 3, p. e0277352, Mar. 2023, doi: 10.1371/journal.pone.0277352.
    (IoT platform plus LightGBM for belt conveyor faults, features: belt speed, motor temperature, motor current, drum temperature, belt tension; three-month mine field test.)
-[3] P. V. S. Anusha, S. Peravali, and D. V. R. K. Reddy, "Revolutionizing conveyor belt systems: Empowering predictive maintenance with IoT, cloud, and machine learning," SSRG Int. J. Elect. Electron. Eng., vol. 11, no. 6, 2024.
+[3] P. V. S. Anusha, S. Peravali, and D. V. R. K. Reddy, "Revolutionizing conveyor belt systems: Empowering predictive maintenance with IoT, cloud, and machine learning," SSRG Int. J. Elect. Electron. Eng., vol. 11, no. 6, pp. 224-233, 2024.
    (ESP32 sensor node with vibration, current and temperature sensors, MQTT to AWS IoT Core, DynamoDB storage, ML fault prediction; extra trees classifier best.)
 [4] S. Gupta and S. N. Shivhare, "Embedded TinyML for predictive maintenance: Vibration analysis on ESP32 with real-time fault detection in industrial equipment," Int. J. Comput. Model. Appl., vol. 2, no. 2, pp. 1-17, 2025, doi: 10.63503/j.ijcma.2025.114.
    (On-device vibration analysis on ESP32.)
