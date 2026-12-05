@@ -1,0 +1,4 @@
+{
+  "workbench.editorAssociations": { "*.md": "vscode.markdown.preview.editor" },
+  "python.defaultInterpreterPath": "${workspaceFolder}\\backend\\.venv\\Scripts\\python.exe"
+}

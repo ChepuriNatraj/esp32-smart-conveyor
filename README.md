@@ -31,6 +31,16 @@ The original working folder was missing. This repository was recovered from succ
 
 Verification of the original recovery: 20/20 unit tests passed. V2 status (54 unit tests, a broker end-to-end run, 44 firmware logic checks on a PC) and what is still untested on hardware are listed in docs/UPGRADE_V2.md section 9. The original ESP32 compilation result is historical; the firmware has not been recompiled or flashed during recovery. AI illustrations are explanatory aids; the checked connection reference and firmware pin map take precedence. Diagram command-return arrows summarize the path through the backend and MQTT broker, not a direct browser-to-ESP32 connection.
 
+## Windows: one command from nothing
+
+Open PowerShell anywhere and paste this single line. It installs Git if needed, clones the project to `%USERPROFILE%\esp32-smart-conveyor`, installs and verifies every dependency, then opens VS Code on the folder with this README showing:
+
+```
+powershell -ExecutionPolicy Bypass -c "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ChepuriNatraj/esp32-smart-conveyor/main/install_windows.ps1)))"
+```
+
+If you already have the folder, run `.\install_windows.bat` (clone or update, setup, open VS Code) or `.\setup_windows.bat` (setup only), or press `Ctrl+Shift+B` in VS Code. The setup installs Python, Git, the Mosquitto broker, Arduino CLI with the ESP32 core and the six libraries, builds the backend environment, configures the broker, `.env` and firewall, runs the tests, compiles the firmware and prints a pass/fail table. Add `-CheckOnly` to verify without changing anything. These scripts have not been run on a Windows machine yet, and the repository must be readable by your GitHub login.
+
 ## Try it in 30 seconds (no hardware needed)
 
 Requires Python 3 with `venv` and pip, plus internet access for the initial dependency install.
