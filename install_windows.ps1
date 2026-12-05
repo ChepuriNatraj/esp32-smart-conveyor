@@ -51,10 +51,14 @@ if (Test-Path (Join-Path $Dest ".git")) {
     & git -C $Dest fetch origin
     $dirty = (& git -C $Dest status --porcelain | Out-String).Trim()
     if ($dirty) {
-        Write-Host "You have local changes, so the update is skipped to protect them." -ForegroundColor Yellow
-    } else {
-        & git -C $Dest checkout $Branch
-        & git -C $Dest pull --ff-only origin $Branch
+        $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+        Write-Host "Local changes found. Saving them with git stash (restore later with: git stash pop)." -ForegroundColor Yellow
+        & git -C $Dest stash push -u -m "installer-auto-stash-$stamp"
+    }
+    & git -C $Dest checkout $Branch
+    & git -C $Dest pull --ff-only origin $Branch
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not update $Dest. Run 'git -C $Dest status' to see why, or delete the folder and run this again."
     }
 } elseif (Test-Path $Dest) {
     throw "$Dest exists and is not a git clone. Pass -Dest with another folder."
