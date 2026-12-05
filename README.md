@@ -76,7 +76,7 @@ Open http://localhost:5000, type the PIN (default `1234`), press **Start both**,
 
 ## Step 3. Build the hardware
 
-Wire with **all power off**. The pins match `firmware/conveyor_esp32/config.h`.
+Wire with **all power off**. The pins match `firmware/conveyor_esp32/config.h`. For every connection in detail, with a test after each step, read **[docs/HARDWARE.md](docs/HARDWARE.md)**.
 
 ![Pin connections](Project_Documentation/images/fig3_2_pin_connections.png)
 
@@ -204,6 +204,7 @@ On Windows use `backend\.venv\Scripts\python.exe -m unittest test_logic -v`. `fi
 
 | File | What it is |
 | --- | --- |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | **Hardware connections in detail**: every pin, power wiring, motors, current sensors, E-stop, assembly order, pre-power checks |
 | [docs/UPGRADE_V2.md](docs/UPGRADE_V2.md) | Authoritative V2 guide: gap analysis, pin map, power sizing, E-stop, MQTT, Gemini, bench validation, verification status |
 | [docs/two_motor_power_and_estop.svg](docs/two_motor_power_and_estop.svg) | Power and E-stop drawing |
 | [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) | Original full documentation (one-motor details; V2 notice at the top) |
