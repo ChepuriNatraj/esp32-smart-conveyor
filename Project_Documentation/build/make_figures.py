@@ -86,7 +86,7 @@ def fig_pins():
         (f"GPIO{PIN['PIN_BUZZER']}", "Buzzer (via NPN)", "buz"), (f"GPIO{PIN['PIN_LED_GREEN']}", "Green LED (220 ohm)", "led"),
         (f"GPIO{PIN['PIN_LED_RED']}", "Red LED (220 ohm)", "led"),
     ]
-    mods_l = {"drv": (0.2, 9.0, 4.6, 4.6, "TB6612FNG\ndual motor driver\nVM from fused, relay-\nswitched motor supply\nA01/A02 -> M1\nB01/B02 -> M2"),
+    mods_l = {"drv": (0.2, 9.0, 4.6, 4.6, "TB6612FNG\ndual motor driver\nVM from fused, relay-\nswitched motor supply\nAO1/AO2 -> M1\nBO1/BO2 -> M2"),
               "acs": (0.2, 5.6, 4.6, 2.4, "2 x ACS712 (5 A)\nin each motor lead\nOUT -> 10k / 20k\ndivider -> ADC1"),
               "est": (0.2, 3.9, 4.6, 1.2, "E-stop NC contact 2\nto GND (internal pull-up)"),
               "btn": (0.2, 1.0, 4.6, 2.3, "START -> GND (1 k series)\nSTOP -> GND\n(optional, BTN_ENABLE)")}
@@ -130,7 +130,7 @@ def fig_divider():
     ax.plot(6.8, 2.1, "o", color="k")
     box(ax, 7.2, 1.7, 2.3, 0.8, f"ESP32 ADC1\nGPIO{PIN['PIN_CURRENT_1']} / GPIO{PIN['PIN_CURRENT_2']}", C["esp"], C["espe"], fs=8.5)
     ax.plot([6.8, 7.2], [2.1, 2.1], color="k", lw=1.4)
-    ax.text(5.0, 3.55, "Divider ratio 2/3 (ADC_DIVIDER_RATIO 1.5): 5 V at OUT becomes 3.33 V at the pin,\nwithin the ESP32 input range. Never wire OUT straight to the GPIO.", ha="center", fontsize=8.3)
+    ax.text(5.0, 3.55, "Divider ratio 2/3 (ADC_DIVIDER_RATIO 1.5). At 0 A, OUT is 2.5 V and the pin sees 1.67 V;\nat 5 A, OUT is 3.43 V and the pin sees 2.28 V, below the ~3.1 V where the ESP32 ADC\nstops reading accurately. Never wire OUT straight to the GPIO.", ha="center", fontsize=8.3)
     save(fig, "fig3_4_acs712_divider.png")
 
 

@@ -76,10 +76,10 @@ def fig_pins():
     def grp(x, a, b, title, body):
         f.box(x, ry(a) - 25, 250, ry(b) - ry(a) + 50, title, body, "amber", tfs=15, bfs=13)
 
-    grp(10, 0, 4, "TB6612FNG driver", "VM: fused, relay-switched supply<br>VCC: 3.3 V<br>A01, A02 to motor 1<br>B01, B02 to motor 2")
+    grp(10, 0, 4, "TB6612FNG driver", "VM: fused, relay-switched supply<br>VCC: 3.3 V<br>STBY: 10 kΩ pull-down to GND<br>AO1, AO2 to motor 1<br>BO1, BO2 to motor 2")
     grp(10, 5, 6, "2 × ACS712 (5 A)", "in each motor lead<br>OUT via 10 kΩ / 20 kΩ")
     grp(10, 7, 7, "E-stop contact 2 (NC)", "to GND, internal pull-up")
-    grp(10, 8, 9, "START and STOP", "START to GND via 1 kΩ<br>STOP: 10 kΩ pull-up (optional)")
+    grp(10, 8, 9, "START and STOP", "START to GND via 1 kΩ<br>STOP to GND, 10 kΩ pull-up to 3.3 V (required, GPIO39 has none)")
     grp(790, 0, 0, "DHT22", "10 kΩ pull-up to 3.3 V")
     grp(790, 1, 1, "IR object sensor", "3.3 V")
     grp(790, 2, 2, "SW-420 vibration", "3.3 V")
@@ -111,7 +111,7 @@ def fig_power():
     f.box(cx(0), y2, cw, h, "Coil supply", "motor supply if it matches the coil, else USB 5 V", "amber", tfs=17, bfs=14)
     f.box(cx(1), y2, cw, h, "E-stop contact 1 (NC)", "twist to release", "amber", tfs=17, bfs=14)
     f.box(cx(2), y2, cw, h, "Relay coil + 1N4007", "diode across the coil", "amber", tfs=17, bfs=14)
-    f.box(cx(3), y2, cw, h, "NPN 2N2222 / BC547", "base 1 kΩ, emitter to GND", "blue", tfs=17, bfs=14)
+    f.box(cx(3), y2, cw, h, "NPN 2N2222 / BC547", "base 1 kΩ from GPIO17, 10 kΩ base to GND, emitter to GND", "blue", tfs=17, bfs=14)
     f.box(cx(4), y2, cw, h, "ESP32 DevKit", "GPIO17, USB powered", "blue", tfs=17, bfs=14)
     for k in range(3):
         f.line([(cx(k) + cw, y2 + h / 2), (cx(k + 1), y2 + h / 2)], "amber")
@@ -304,7 +304,7 @@ def paper_power():
     f.box(cx(0), y2, cw, h, "Coil supply", "", "amber", tfs=22, bfs=18)
     f.box(cx(1), y2, cw, h, "E-stop contact 1", "NC", "amber", tfs=22, bfs=18)
     f.box(cx(2), y2, cw, h, "Relay coil", "1N4007 across it", "amber", tfs=22, bfs=18)
-    f.box(cx(3), y2, cw, h, "NPN", "2N2222", "blue", tfs=22, bfs=18)
+    f.box(cx(3), y2, cw, h, "NPN", "2N2222<br>10k to GND", "blue", tfs=22, bfs=18)
     f.box(cx(4), y2, cw, h, "ESP32", "GPIO17", "blue", tfs=22, bfs=18)
     for k in range(3):
         f.line([(cx(k) + cw, y2 + 55), (cx(k + 1), y2 + 55)], "amber")

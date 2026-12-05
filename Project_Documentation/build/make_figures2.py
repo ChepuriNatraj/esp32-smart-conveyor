@@ -17,7 +17,7 @@ def fig_pins2():
     right = [(P('PIN_DHT'), "DHT22 data", "dht"), (P('PIN_IR'), "IR sensor OUT", "ir"), (P('PIN_VIB'), "SW-420 DO", "vib"),
              (P('PIN_SDA'), "LCD SDA", "lcd"), (P('PIN_SCL'), "LCD SCL", "lcd"), (P('PIN_BUZZER'), "Buzzer via NPN", "buz"),
              (P('PIN_LED_GREEN'), "Green LED", "led"), (P('PIN_LED_RED'), "Red LED", "led")]
-    ml = {"drv": (0.2, 9.0, 4.4, 4.6, "TB6612FNG\ndual motor driver\nVM from fused, relay-\nswitched motor supply\nA01/A02 to M1\nB01/B02 to M2"),
+    ml = {"drv": (0.2, 9.0, 4.4, 4.6, "TB6612FNG\ndual motor driver\nVM from fused, relay-\nswitched motor supply\nAO1/AO2 to M1\nBO1/BO2 to M2"),
           "acs": (0.2, 5.6, 4.4, 2.4, "2 x ACS712 (5 A)\nin each motor lead\nOUT to 10k / 20k\ndivider to ADC1"),
           "est": (0.2, 3.9, 4.4, 1.2, "E-stop NC contact 2\nto GND (internal pull-up)"),
           "btn": (0.2, 1.0, 4.4, 2.3, "START to GND (1 k series)\nSTOP to GND\n(optional, BTN_ENABLE)")}
